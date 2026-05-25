@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Translation as Problems & Solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #f0a500;
+    --accent2: #e05c5c;
+    --accent3: #4fc3f7;
+    --accent4: #81c784;
+    --text: #e8e8f0;
+    --text2: #9898b8;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --shadow: 0 8px 32px rgba(0,0,0,0.5);
+    --r: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+  .nav-links { display: flex; gap: 0.25rem; }
+  .nav-links a {
+    color: var(--text2); text-decoration: none;
+    padding: 0.4rem 0.85rem; border-radius: 8px;
+    font-size: 0.85rem; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--glass); }
+  .nav-links a.active { color: var(--accent); background: rgba(240,165,0,0.1); }
+  #search-btn {
+    background: var(--glass); border: 1px solid var(--border);
+    color: var(--text2); padding: 0.4rem 1rem;
+    border-radius: 8px; cursor: pointer; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 0.5rem;
+    transition: all 0.2s;
+  }
+  #search-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* SEARCH OVERLAY */
+  #search-overlay {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+    display: none; align-items: flex-start; justify-content: center;
+    padding-top: 15vh;
+  }
+  #search-overlay.open { display: flex; }
+  #search-box {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 1.5rem;
+    width: min(600px, 90vw);
+    box-shadow: var(--shadow);
+  }
+  #search-input {
+    width: 100%; background: var(--bg);
+    border: 1px solid var(--border); color: var(--text);
+    padding: 0.85rem 1rem; border-radius: 10px;
+    font-size: 1rem; font-family: inherit;
+    outline: none;
+  }
+  #search-input:focus { border-color: var(--accent); }
+  #search-results { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 50vh; overflow-y: auto; }
+  .search-result {
+    padding: 0.85rem 1rem; border-radius: 10px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .search-result:hover { border-color: var(--accent); background: rgba(240,165,0,0.06); }
+  .search-result-title { font-weight: 600; font-size: 0.9rem; color: var(--accent); }
+  .search-result-snippet { font-size: 0.8rem; color: var(--text2); margin-top: 0.2rem; }
+
+  /* LAYOUT */
+  .with-sidebar { display: flex; min-height: 100vh; }
+  aside {
+    width: 260px; min-width: 260px;
+    position: sticky; top: 60px;
+    height: calc(100vh - 60px); overflow-y: auto;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+  }
+  .sidebar-section { margin-bottom: 0.5rem; }
+  .sidebar-section-title {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--text2);
+    padding: 0 1.25rem 0.4rem;
+  }
+  .sidebar-link {
+    display: block; padding: 0.5rem 1.25rem;
+    color: var(--text2); text-decoration: none;
+    font-size: 0.83rem; border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .sidebar-link:hover { color: var(--text); background: var(--glass); border-left-color: var(--accent); }
+  .sidebar-link.active { color: var(--accent); background: rgba(240,165,0,0.07); border-left-color: var(--accent); }
+  .sidebar-link.sub { padding-left: 2rem; font-size: 0.78rem; }
+
+  main { flex: 1; padding-top: 60px; min-width: 0; }
+
+  /* SECTIONS */
+  section { padding: 5rem 3rem; border-bottom: 1px solid var(--border); }
+  section:last-child { border-bottom: none; }
+  @media(max-width:900px) {
+    aside { display: none; }
+    section { padding: 3rem 1.25rem; }
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+  }
+
+  /* HERO */
+  #hero {
+    min-height: calc(100vh - 60px);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 0 3rem;
+    background:
+      radial-gradient(ellipse 60% 60% at 70% 50%, rgba(240,165,0,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(79,195,247,0.05) 0%, transparent 70%),
+      var(--bg);
+    position: relative; overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(240,165,0,0.12);
+    color: var(--accent); border: 1px solid rgba(240,165,0,0.25);
+    padding: 0.35rem 1rem; border-radius: 100px;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900; line-height: 1.1;
+    color: var(--text);
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero-title em { color: var(--accent); font-style: italic; }
+  .hero-subtitle {
+    max-width: 560px; margin-top: 1.25rem;
+    color: var(--text2); font-size: 1.05rem;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-chips {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .chip {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    padding: 0.4rem 1rem; border-radius: 100px;
+    font-size: 0.8rem; color: var(--text2);
+    transition: all 0.2s; cursor: default;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-cta { margin-top: 2.5rem; animation: fadeUp 0.6s 0.4s ease both; display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent); color: #000;
+    padding: 0.8rem 2rem; border-radius: 10px;
+    font-weight: 700; font-size: 0.9rem; text-decoration: none;
+    transition: all 0.2s; display: inline-block;
+  }
+  .btn-primary:hover { background: #ffb733; transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent; color: var(--text2);
+    padding: 0.8rem 2rem; border-radius: 10px;
+    font-weight: 600; font-size: 0.9rem; text-decoration: none;
+    border: 1px solid var(--border); transition: all 0.2s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--text2); color: var(--text); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  @media(max-width:1100px) { .grid-3 { grid-template-columns: 1fr 1fr; } .grid-4 { grid-template-columns: 1fr 1fr; } }
+  @media(max-width:700px) { .grid-2,.grid-3,.grid-4 { grid-template-columns: 1fr; } }
+
+  /* SECTION HEADER */
+  .section-header { margin-bottom: 2.5rem; }
+  .section-tag {
+    display: inline-block;
+    background: rgba(240,165,0,0.1); color: var(--accent);
+    border: 1px solid rgba(240,165,0,0.2);
+    padding: 0.25rem 0.85rem; border-radius: 100px;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 700; line-height: 1.2;
+  }
+  .section-desc { color: var(--text2); margin-top: 0.6rem; max-width: 600px; font-size: 0.95rem; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 1.5rem;
+    transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .card:hover { border-color: rgba(240,165,0,0.3); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(240,165,0,0.08); }
+  .card:hover::before { opacity: 1; }
+  .card-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+  .card-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.4rem; }
+  .card-desc { color: var(--text2); font-size: 0.85rem; line-height: 1.6; }
+  .card-num {
+    position: absolute; top: 1.25rem; right: 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; color: var(--text2);
+    opacity: 0.5;
+  }
+
+  /* CHAPTER CARDS */
+  .chapter-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 1.75rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .chapter-card .accent-line {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; border-radius: 3px 0 0 3px;
+  }
+  .chapter-card:hover { transform: translateY(-4px); box-shadow: 0 16px 50px rgba(0,0,0,0.4); }
+  .chapter-card-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem;
+  }
+  .chapter-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700; margin-bottom: 0.6rem;
+  }
+  .chapter-card-desc { color: var(--text2); font-size: 0.83rem; line-height: 1.6; }
+  .chapter-card-topics {
+    display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1rem;
+  }
+  .topic-tag {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 0.2rem 0.6rem; border-radius: 6px;
+    font-size: 0.72rem; color: var(--text2);
+  }
+
+  /* COMPARISON CARD */
+  .comparison {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--border);
+    border-radius: var(--r); overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .comparison-side {
+    background: var(--bg3); padding: 1.25rem 1.5rem;
+  }
+  .comparison-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text2); margin-bottom: 0.6rem;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .comparison-label .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    display: inline-block;
+  }
+  .comparison-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem; line-height: 1.8;
+    color: var(--text);
+  }
+  .comparison-text .highlight { color: var(--accent); font-weight: 500; }
+  .comparison-text .highlight2 { color: var(--accent3); font-weight: 500; }
+  @media(max-width:600px) { .comparison { grid-template-columns: 1fr; } }
+
+  /* EXPANDABLE */
+  .expandable { border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 0.6rem; }
+  .expandable-header {
+    padding: 1.1rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; background: var(--bg3);
+    transition: background 0.2s;
+    user-select: none;
+  }
+  .expandable-header:hover { background: rgba(255,255,255,0.04); }
+  .expandable-title { font-weight: 600; font-size: 0.92rem; display: flex; align-items: center; gap: 0.75rem; }
+  .expandable-icon { color: var(--text2); font-size: 1.1rem; transition: transform 0.3s; }
+  .expandable.open .expandable-icon { transform: rotate(90deg); }
+  .expandable-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+    background: var(--bg2);
+  }
+  .expandable.open .expandable-body { max-height: 2000px; }
+  .expandable-content { padding: 1.5rem; border-top: 1px solid var(--border); }
+
+  /* GRAMMAR VISUALIZER */
+  .grammar-box {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 1.5rem;
+    margin-top: 1rem;
+  }
+  .grammar-rule {
+    background: rgba(240,165,0,0.06); border: 1px solid rgba(240,165,0,0.15);
+    border-radius: 10px; padding: 1rem 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem; margin-bottom: 0.75rem; line-height: 1.7;
+  }
+  .grammar-rule .en { color: var(--accent3); }
+  .grammar-rule .ar { color: var(--accent); direction: rtl; text-align: right; }
+  .grammar-rule .note { color: var(--text2); font-style: italic; font-size: 0.78rem; margin-top: 0.3rem; }
+
+  /* NOTE BOXES */
+  .note-box {
+    border-radius: 10px; padding: 1rem 1.25rem;
+    margin: 1rem 0; font-size: 0.88rem; line-height: 1.7;
+    display: flex; gap: 0.75rem; align-items: flex-start;
+  }
+  .note-box.info { background: rgba(79,195,247,0.07); border: 1px solid rgba(79,195,247,0.2); }
+  .note-box.warn { background: rgba(240,165,0,0.07); border: 1px solid rgba(240,165,0,0.2); }
+  .note-box.tip { background: rgba(129,199,132,0.07); border: 1px solid rgba(129,199,132,0.2); }
+  .note-box.error { background: rgba(224,92,92,0.07); border: 1px solid rgba(224,92,92,0.2); }
+  .note-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0.4rem; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+  .timeline-item { position: relative; margin-bottom: 2rem; }
+  .timeline-dot {
+    position: absolute; left: -1.7rem; top: 0.35rem;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--bg);
+    box-shadow: 0 0 0 3px rgba(240,165,0,0.2);
+  }
+  .timeline-title { font-weight: 700; margin-bottom: 0.4rem; font-size: 0.95rem; }
+  .timeline-desc { color: var(--text2); font-size: 0.85rem; line-height: 1.7; }
+
+  /* FLOW DIAGRAM */
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+  .flow-step {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.6rem 1.1rem;
+    font-size: 0.83rem; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .flow-step:hover { border-color: var(--accent); color: var(--accent); }
+  .flow-arrow { color: var(--text2); font-size: 1.2rem; }
+
+  /* PROGRESS BAR */
+  .progress-item { margin-bottom: 1rem; }
+  .progress-label { display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.83rem; }
+  .progress-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), #ffb733); transition: width 1.5s cubic-bezier(0.4,0,0.2,1); }
+
+  /* BIG EXAMPLE BOX */
+  .example-block {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--r); overflow: hidden; margin: 1.25rem 0;
+  }
+  .example-header {
+    background: rgba(240,165,0,0.07); border-bottom: 1px solid var(--border);
+    padding: 0.6rem 1.25rem; font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .example-body { padding: 1.25rem; }
+  .example-pair { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 0.75rem; }
+  .example-pair:last-child { margin-bottom: 0; }
+  .ex-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--text2); text-transform: uppercase; min-width: 25px; padding-top: 0.15rem;
+  }
+  .ex-en { color: var(--accent3); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
+  .ex-ar { color: var(--accent); font-size: 0.9rem; direction: rtl; text-align: right; }
+
+  /* MISTAKE CARD */
+  .mistake-card {
+    background: rgba(224,92,92,0.05); border: 1px solid rgba(224,92,92,0.2);
+    border-radius: var(--r); padding: 1.25rem; margin: 0.75rem 0;
+  }
+  .mistake-card .wrong { color: var(--accent2); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; text-decoration: line-through; opacity: 0.7; }
+  .mistake-card .right { color: var(--accent4); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; margin-top: 0.4rem; }
+  .mistake-card .explanation { color: var(--text2); font-size: 0.82rem; margin-top: 0.5rem; }
+
+  /* GLOSSARY PILL */
+  .gloss { 
+    color: var(--accent3); cursor: help; font-weight: 500;
+    border-bottom: 1px dashed rgba(79,195,247,0.4);
+    position: relative;
+  }
+  .gloss::after {
+    content: attr(data-def);
+    position: absolute; bottom: calc(100% + 8px); left: 50%;
+    transform: translateX(-50%);
+    background: #1e1e2e; border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.5rem 0.85rem;
+    font-size: 0.78rem; color: var(--text);
+    white-space: nowrap; max-width: 280px;
+    white-space: normal; width: max-content; max-width: 260px;
+    box-shadow: var(--shadow);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100;
+  }
+  .gloss:hover::after { opacity: 1; }
+
+  /* ROADMAP */
+  .roadmap {
+    display: flex; gap: 1.5rem; padding: 1rem 0;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+  }
+  .roadmap-node {
+    flex-shrink: 0; scroll-snap-align: start;
+    width: 220px; background: var(--bg3);
+    border: 1px solid var(--border); border-radius: var(--r);
+    padding: 1.25rem; position: relative;
+    transition: all 0.25s;
+  }
+  .roadmap-node:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .roadmap-node::after {
+    content: '→';
+    position: absolute; right: -1.25rem; top: 50%;
+    transform: translateY(-50%); color: var(--text2); font-size: 1rem; z-index: 1;
+  }
+  .roadmap-node:last-child::after { display: none; }
+  .roadmap-num {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(240,165,0,0.15); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; margin-bottom: 0.75rem;
+  }
+  .roadmap-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.3rem; }
+  .roadmap-desc { color: var(--text2); font-size: 0.78rem; line-height: 1.5; }
+
+  /* PROSE */
+  .prose p { margin-bottom: 1rem; color: var(--text2); line-height: 1.8; }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; margin: 1.75rem 0 0.75rem; }
+  .prose h4 { font-weight: 700; font-size: 0.95rem; margin: 1.25rem 0 0.5rem; color: var(--accent); letter-spacing: 0.02em; }
+  .prose ul { padding-left: 1.5rem; margin-bottom: 1rem; }
+  .prose ul li { margin-bottom: 0.4rem; color: var(--text2); font-size: 0.9rem; }
+  .prose strong { color: var(--text); font-weight: 600; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+  .fade-in { animation: fadeUp 0.5s ease both; }
+
+  /* STATS ROW */
+  .stats-row { display: flex; gap: 1px; background: var(--border); border-radius: var(--r); overflow: hidden; border: 1px solid var(--border); }
+  .stat-item { flex: 1; background: var(--bg3); padding: 1.5rem; text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; color: var(--accent); line-height: 1; }
+  .stat-label { color: var(--text2); font-size: 0.78rem; margin-top: 0.3rem; }
+  @media(max-width:600px) { .stats-row { flex-direction: column; } }
+
+  /* BADGE */
+  .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 100px; font-size: 0.72rem; font-weight: 700; }
+  .badge-gold { background: rgba(240,165,0,0.15); color: var(--accent); border: 1px solid rgba(240,165,0,0.25); }
+  .badge-blue { background: rgba(79,195,247,0.12); color: var(--accent3); border: 1px solid rgba(79,195,247,0.2); }
+  .badge-red { background: rgba(224,92,92,0.12); color: var(--accent2); border: 1px solid rgba(224,92,92,0.2); }
+  .badge-green { background: rgba(129,199,132,0.12); color: var(--accent4); border: 1px solid rgba(129,199,132,0.2); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0.25rem; background: var(--bg3); padding: 0.35rem; border-radius: 10px; border: 1px solid var(--border); width: fit-content; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .tab-btn { padding: 0.5rem 1.1rem; border-radius: 7px; background: transparent; border: none; color: var(--text2); font-size: 0.83rem; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+  .tab-btn.active { background: var(--accent); color: #000; font-weight: 700; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 2rem 0; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+  /* STICKY MINI NAV */
+  .mini-nav {
+    position: sticky; top: 60px; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; gap: 0; overflow-x: auto;
+  }
+  .mini-nav a {
+    padding: 0.7rem 1.1rem; color: var(--text2);
+    text-decoration: none; font-size: 0.82rem; font-weight: 500;
+    white-space: nowrap; border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .mini-nav a:hover { color: var(--text); border-bottom-color: var(--border); }
+  .mini-nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 3rem; text-align: center;
+    color: var(--text2); font-size: 0.85rem;
+  }
+  footer strong { color: var(--accent); }
+
+  /* SCROLL PROGRESS */
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; height: 2px; z-index: 9999;
+    background: linear-gradient(90deg, var(--accent), #ffb733);
+    transition: width 0.1s linear; width: 0%;
+  }
+
+  /* PAGE TRANSITIONS */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* CONCEPT MAP */
+  .concept-map {
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1rem;
+  }
+  .concept-root {
+    background: var(--accent); color: #000; font-weight: 700;
+    padding: 0.65rem 1.5rem; border-radius: 10px; font-size: 0.9rem;
+    box-shadow: 0 0 30px rgba(240,165,0,0.25);
+  }
+  .concept-connector { width: 2px; height: 30px; background: var(--border); }
+  .concept-branches { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  .concept-branch {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.82rem; font-weight: 500;
+    color: var(--text2); transition: all 0.2s;
+  }
+  .concept-branch:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* RHYTHM VIZ */
+  .rhythm-line { display: flex; gap: 4px; flex-wrap: wrap; margin: 0.5rem 0; }
+  .syllable {
+    padding: 0.25rem 0.5rem; border-radius: 5px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+  }
+  .syllable.stressed { background: var(--accent); color: #000; font-weight: 700; }
+  .syllable.unstressed { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); }
+
+  /* MEANING LAYERS */
+  .meaning-layers { display: flex; flex-direction: column; gap: 0.4rem; }
+  .meaning-layer {
+    border-radius: 8px; padding: 0.6rem 1rem;
+    font-size: 0.85rem; display: flex; align-items: center; gap: 0.75rem;
+  }
+  .meaning-layer:nth-child(1) { background: rgba(240,165,0,0.08); border: 1px solid rgba(240,165,0,0.2); }
+  .meaning-layer:nth-child(2) { background: rgba(79,195,247,0.06); border: 1px solid rgba(79,195,247,0.15); }
+  .meaning-layer:nth-child(3) { background: rgba(129,199,132,0.06); border: 1px solid rgba(129,199,132,0.15); }
+  .meaning-layer:nth-child(4) { background: rgba(224,92,92,0.06); border: 1px solid rgba(224,92,92,0.15); }
+  .meaning-layer-label { font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; min-width: 80px; color: var(--text2); }
+
+</style>
+</head>
+<body>
+
+<div id="scroll-progress"></div>
+
+<!-- SEARCH OVERLAY -->
+<div id="search-overlay">
+  <div id="search-box">
+    <input type="text" id="search-input" placeholder="Search topics, concepts, examples…" autocomplete="off">
+    <div id="search-results"></div>
+    <div style="margin-top:0.75rem;font-size:0.75rem;color:var(--text2)">Press <kbd style="background:var(--bg);border:1px solid var(--border);padding:0.15rem 0.4rem;border-radius:4px;">Esc</kbd> to close</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">📖 Translation Studies</div>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home')" class="active" id="nav-home">Home</a>
+    <a href="#" onclick="showPage('intro')" id="nav-intro">Introduction</a>
+    <a href="#" onclick="showPage('ch1')" id="nav-ch1">Ch.1 Grammar</a>
+    <a href="#" onclick="showPage('ch2')" id="nav-ch2">Ch.2 Lexical</a>
+    <a href="#" onclick="showPage('ch3')" id="nav-ch3">Ch.3 Stylistic</a>
+    <a href="#" onclick="showPage('ch4')" id="nav-ch4">Ch.4 Phonological</a>
+  </div>
+  <button id="search-btn" onclick="openSearch()">🔍 Search</button>
+</nav>
+
+<!-- ========== HOME PAGE ========== -->
+<div id="page-home" class="page active">
+<section id="hero" style="padding:0 3rem;min-height:calc(100vh - 60px)">
+  <div class="hero-tag">📚 Second Year • Faculty of Education • 2024/2025</div>
+  <h1 class="hero-title">Translation as<br><em>Problems & Solutions</em></h1>
+  <p class="hero-subtitle">A comprehensive, interactive guide to translation theory and practice — from grammatical puzzles to phonological poetry. By Rewaa A. Anwer.</p>
+  <div class="hero-chips">
+    <span class="chip">🔤 Grammatical Problems</span>
+    <span class="chip">📘 Lexical Problems</span>
+    <span class="chip">✍️ Stylistic Problems</span>
+    <span class="chip">🎵 Phonological Problems</span>
+    <span class="chip">🌍 Culture in Translation</span>
+    <span class="chip">⚖️ Literal vs Free</span>
+  </div>
+  <div class="hero-cta">
+    <a href="#" class="btn-primary" onclick="showPage('intro')">Start Learning →</a>
+    <a href="#" class="btn-ghost" onclick="showPage('ch1')">Jump to Grammar</a>
+  </div>
+</section>
+
+<section>
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Major Chapters</div></div>
+    <div class="stat-item"><div class="stat-num">17+</div><div class="stat-label">Grammar Topics</div></div>
+    <div class="stat-item"><div class="stat-num">9+</div><div class="stat-label">Lexical Topics</div></div>
+    <div class="stat-item"><div class="stat-num">14+</div><div class="stat-label">Style Topics</div></div>
+    <div class="stat-item"><div class="stat-num">221</div><div class="stat-label">Book Pages</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <div class="section-tag">Learning Roadmap</div>
+    <h2 class="section-title">Your Learning Journey</h2>
+    <p class="section-desc">Follow this path through the book to build translation mastery step by step.</p>
+  </div>
+  <div class="roadmap">
+    <div class="roadmap-node">
+      <div class="roadmap-num">1</div>
+      <div class="roadmap-title">Introduction</div>
+      <div class="roadmap-desc">What is translation? Methods, processes, and foundational theory.</div>
+    </div>
+    <div class="roadmap-node">
+      <div class="roadmap-num">2</div>
+      <div class="roadmap-title">Grammatical Problems</div>
+      <div class="roadmap-desc">BE, DO, HAVE, modals, tenses, pronouns, word order and more.</div>
+    </div>
+    <div class="roadmap-node">
+      <div class="roadmap-num">3</div>
+      <div class="roadmap-title">Lexical Problems</div>
+      <div class="roadmap-desc">Synonymy, polysemy, idioms, collocations, culture and arabization.</div>
+    </div>
+    <div class="roadmap-node">
+      <div class="roadmap-num">4</div>
+      <div class="roadmap-title">Stylistic Problems</div>
+      <div class="roadmap-desc">Formality, parallelism, irony, passive/active, ambiguity and more.</div>
+    </div>
+    <div class="roadmap-node">
+      <div class="roadmap-num">5</div>
+      <div class="roadmap-title">Phonological Problems</div>
+      <div class="roadmap-desc">Poetry, rhyme, rhythm, advertisements and literary texts.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <div class="section-tag">Chapters</div>
+    <h2 class="section-title">Explore the Book</h2>
+    <p class="section-desc">Each chapter tackles a distinct category of translation challenge with examples and solutions.</p>
+  </div>
+  <div class="grid-2">
+    <div class="chapter-card" onclick="showPage('intro')">
+      <div class="accent-line" style="background:#f0a500"></div>
+      <div style="padding-left:0.75rem">
+        <div class="chapter-card-num">Introduction</div>
+        <div class="chapter-card-title">Foundations of Translation</div>
+        <div class="chapter-card-desc">Explore what translation is, what we translate, and the key methods — literal, free, and direct — that shape every translator's decisions.</div>
+        <div class="chapter-card-topics">
+          <span class="topic-tag">What is Translation?</span>
+          <span class="topic-tag">Methods</span>
+          <span class="topic-tag">Literal vs Free</span>
+          <span class="topic-tag">Translation Process</span>
+          <span class="topic-tag">Unit of Translation</span>
+        </div>
+      </div>
+    </div>
+    <div class="chapter-card" onclick="showPage('ch1')">
+      <div class="accent-line" style="background:#4fc3f7"></div>
+      <div style="padding-left:0.75rem">
+        <div class="chapter-card-num">Chapter One</div>
+        <div class="chapter-card-title">Grammatical Problems</div>
+        <div class="chapter-card-desc">English and Arabic have fundamentally different grammatical systems. Mastering translation means navigating these structural differences skillfully.</div>
+        <div class="chapter-card-topics">
+          <span class="topic-tag">BE / DO / HAVE</span>
+          <span class="topic-tag">Modals</span>
+          <span class="topic-tag">Questions</span>
+          <span class="topic-tag">Negation</span>
+          <span class="topic-tag">Tenses</span>
+          <span class="topic-tag">Articles</span>
+          <span class="topic-tag">Pronouns</span>
+          <span class="topic-tag">Word Order</span>
+        </div>
+      </div>
+    </div>
+    <div class="chapter-card" onclick="showPage('ch2')">
+      <div class="accent-line" style="background:#81c784"></div>
+      <div style="padding-left:0.75rem">
+        <div class="chapter-card-num">Chapter Two</div>
+        <div class="chapter-card-title">Lexical Problems</div>
+        <div class="chapter-card-desc">Words are more complex than they appear. This chapter unpacks synonymy, polysemy, idioms, proverbs, metaphors, arabization and cultural translation.</div>
+        <div class="chapter-card-topics">
+          <span class="topic-tag">Synonymy</span>
+          <span class="topic-tag">Polysemy</span>
+          <span class="topic-tag">Idioms</span>
+          <span class="topic-tag">Collocations</span>
+          <span class="topic-tag">Metaphors</span>
+          <span class="topic-tag">Arabization</span>
+          <span class="topic-tag">Culture</span>
+        </div>
+      </div>
+    </div>
+    <div class="chapter-card" onclick="showPage('ch3')">
+      <div class="accent-line" style="background:#e05c5c"></div>
+      <div style="padding-left:0.75rem">
+        <div class="chapter-card-num">Chapter Three</div>
+        <div class="chapter-card-title">Stylistic Problems</div>
+        <div class="chapter-card-desc">Translation is not just meaning — it's style. Formality, irony, parallelism, passive voice and ambiguity all require stylistic awareness.</div>
+        <div class="chapter-card-topics">
+          <span class="topic-tag">Formality</span>
+          <span class="topic-tag">Fronting</span>
+          <span class="topic-tag">Parallelism</span>
+          <span class="topic-tag">Irony</span>
+          <span class="topic-tag">Passive/Active</span>
+          <span class="topic-tag">Redundancy</span>
+          <span class="topic-tag">Punctuation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <div class="section-tag">Core Concepts</div>
+    <h2 class="section-title">What You Will Master</h2>
+  </div>
+  <div class="grid-4">
+    <div class="card"><div class="card-icon">⚖️</div><div class="card-title">Equivalence</div><div class="card-desc">Finding the closest natural equivalent in the target language — not word-for-word, but meaning-for-meaning.</div></div>
+    <div class="card"><div class="card-icon">🌐</div><div class="card-title">Culture Gaps</div><div class="card-desc">Some things simply don't translate. Learn strategies for cultural untranslatability and adaptation.</div></div>
+    <div class="card"><div class="card-icon">🎯</div><div class="card-title">Accuracy</div><div class="card-desc">Conveying the full, precise meaning of the source text without addition, omission or distortion.</div></div>
+    <div class="card"><div class="card-icon">💡</div><div class="card-title">Context</div><div class="card-desc">The same word can mean many things. Context — linguistic and cultural — determines the correct translation.</div></div>
+  </div>
+</section>
+</div>
+
+<!-- ========== INTRO PAGE ========== -->
+<div id="page-intro" class="page">
+<div class="mini-nav">
+  <a href="#intro-what" class="active">What is Translation?</a>
+  <a href="#intro-what-translate">What We Translate</a>
+  <a href="#intro-methods">Methods</a>
+  <a href="#intro-literal">Literal</a>
+  <a href="#intro-free">Free</a>
+  <a href="#intro-process">Process</a>
+  <a href="#intro-problems">Problems</a>
+</div>
+
+<section id="intro-what">
+  <div class="section-header">
+    <div class="section-tag">Introduction</div>
+    <h2 class="section-title">What is Translation?</h2>
+    <p class="section-desc">The foundational concept behind every translation decision you will ever make.</p>
+  </div>
+  <div class="grid-2">
+    <div class="prose">
+      <p>Translation is the process of rendering the <strong>meaning</strong> of a text from one language (the <span class="gloss" data-def="The language being translated FROM">Source Language / SL</span>) into another language (the <span class="gloss" data-def="The language being translated INTO">Target Language / TL</span>).</p>
+      <p>A good translation is not merely a linguistic transfer — it is a cultural, contextual, and communicative act. The translator must understand <strong>not only what words mean, but why they are used</strong> in a particular way.</p>
+      <p>According to <strong>Newmark</strong>, translation is "rendering the meaning of a text into another language in the way that the author intended it." This captures the dual obligation: faithfulness to meaning AND to authorial intent.</p>
+    </div>
+    <div>
+      <div class="concept-map">
+        <div class="concept-root">TRANSLATION</div>
+        <div class="concept-connector"></div>
+        <div class="concept-branches">
+          <div class="concept-branch">Source Language (SL)</div>
+          <div class="concept-branch">Target Language (TL)</div>
+          <div class="concept-branch">Meaning Transfer</div>
+          <div class="concept-branch">Cultural Context</div>
+          <div class="concept-branch">Authorial Intent</div>
+          <div class="concept-branch">Equivalence</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note-box info" style="margin-top:1.5rem">
+    <div class="note-icon">💡</div>
+    <div>Translation is NOT about replacing words with their dictionary equivalents. It is about communicating the <strong>same effect</strong> in the target language that the source text has in its own language.</div>
+  </div>
+</section>
+
+<section id="intro-what-translate">
+  <div class="section-header">
+    <div class="section-tag">Scope</div>
+    <h2 class="section-title">What Do We Translate?</h2>
+    <p class="section-desc">Translation encompasses a vast range of text types, each with unique challenges.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card"><div class="card-icon">📜</div><div class="card-title">Literary Texts</div><div class="card-desc">Novels, poetry, plays, short stories. Require stylistic sensitivity and cultural awareness.</div></div>
+    <div class="card"><div class="card-icon">📰</div><div class="card-title">Journalistic Texts</div><div class="card-desc">News articles, editorials, reports. Require clarity, accuracy and neutrality.</div></div>
+    <div class="card"><div class="card-icon">⚖️</div><div class="card-title">Legal Texts</div><div class="card-desc">Contracts, laws, court documents. Precision and formal register are paramount.</div></div>
+    <div class="card"><div class="card-icon">🔬</div><div class="card-title">Scientific Texts</div><div class="card-desc">Research papers, medical reports. Technical accuracy is non-negotiable.</div></div>
+    <div class="card"><div class="card-icon">📢</div><div class="card-title">Advertising</div><div class="card-desc">Marketing copy, slogans, ads. Persuasion, tone and cultural resonance matter most.</div></div>
+    <div class="card"><div class="card-icon">🌍</div><div class="card-title">Religious Texts</div><div class="card-desc">Scripture, theological works. Demand extreme sensitivity and faithfulness.</div></div>
+  </div>
+</section>
+
+<section id="intro-methods">
+  <div class="section-header">
+    <div class="section-tag">Methods</div>
+    <h2 class="section-title">Methods of Translation</h2>
+    <p class="section-desc">There are several fundamental approaches. Each sits on a spectrum between strict fidelity to the source and natural fluency in the target.</p>
+  </div>
+  <div class="concept-map" style="margin-bottom:2rem">
+    <div class="concept-root">METHODS OF TRANSLATION</div>
+    <div class="concept-connector"></div>
+    <div class="concept-branches">
+      <div class="concept-branch" style="border-color:rgba(240,165,0,0.3);color:var(--accent)">Literal Translation</div>
+      <div class="concept-branch" style="border-color:rgba(79,195,247,0.3);color:var(--accent3)">Free Translation</div>
+      <div class="concept-branch" style="border-color:rgba(129,199,132,0.3);color:var(--accent4)">Direct Translation</div>
+    </div>
+  </div>
+  <div class="flow">
+    <div class="flow-step" style="border-color:rgba(240,165,0,0.4);color:var(--accent)">Word-for-Word</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">One-to-One Literal</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="border-color:rgba(79,195,247,0.3);color:var(--accent3)">Direct (Meaning)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Bound Free</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="border-color:rgba(129,199,132,0.3);color:var(--accent4)">Loose Free</div>
+  </div>
+  <div class="note-box warn" style="margin-top:1rem">
+    <div class="note-icon">⚠️</div>
+    <div>This spectrum moves from <strong>maximum faithfulness to the source form</strong> (word-for-word) to <strong>maximum naturalness in the target language</strong> (loose free). Neither extreme is always best — skilled translators choose the right point on the spectrum for each text.</div>
+  </div>
+</section>
+
+<section id="intro-literal">
+  <div class="section-header">
+    <div class="section-tag">Method 1</div>
+    <h2 class="section-title">Literal Translation</h2>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'lit-tabs','lit-word')">Word-for-Word</button>
+    <button class="tab-btn" onclick="switchTab(this,'lit-tabs','lit-one')">One-to-One</button>
+    <button class="tab-btn" onclick="switchTab(this,'lit-tabs','lit-direct')">Direct (Meaning)</button>
+  </div>
+
+  <div id="lit-tabs">
+    <div id="lit-word" class="tab-panel active">
+      <div class="grammar-box">
+        <h4 style="color:var(--accent);margin-bottom:0.75rem">4.1.1.1 Word-for-Word Translation</h4>
+        <div class="prose">
+          <p>This is the most extreme form of literal translation. Each word in the source language is replaced by its closest equivalent in the target language, preserving the <strong>original word order</strong>.</p>
+          <p>This method is useful for <strong>interlinear translation</strong> (showing how a language works linguistically) but rarely produces natural, readable text. It is mainly used in language learning and linguistic analysis.</p>
+        </div>
+        <div class="comparison" style="margin-top:1rem">
+          <div class="comparison-side">
+            <div class="comparison-label"><span class="dot" style="background:#4fc3f7"></span>English (Source)</div>
+            <div class="comparison-text">The <span class="highlight">cat</span> is <span class="highlight2">on</span> the mat</div>
+          </div>
+          <div class="comparison-side">
+            <div class="comparison-label"><span class="dot" style="background:#f0a500"></span>Arabic Word-for-Word</div>
+            <div class="comparison-text" dir="rtl">ال <span class="highlight">قط</span> هو <span class="highlight2">على</span> ال حصيرة</div>
+          </div>
+        </div>
+        <div class="note-box error" style="margin-top:1rem">
+          <div class="note-icon">❌</div>
+          <div>Word-for-word translation <strong>ignores grammar</strong> and produces unnatural Arabic. The article system, verb placement and sentence structure all differ fundamentally between English and Arabic.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="lit-one" class="tab-panel">
+      <div class="grammar-box">
+        <h4 style="color:var(--accent);margin-bottom:0.75rem">4.1.1.2 One-to-One Literal Translation</h4>
+        <div class="prose">
+          <p>A refinement of word-for-word. Here, the translator translates word by word but <strong>adjusts to the grammatical structure</strong> of the target language. Words retain their primary dictionary meanings, but natural word order in the target language is followed.</p>
+          <p>This method works when the SL and TL have similar structures. It fails when cultural or structural differences are significant.</p>
+        </div>
+        <div class="example-block">
+          <div class="example-header">Example: One-to-One Literal</div>
+          <div class="example-body">
+            <div class="example-pair">
+              <div class="ex-label">EN</div>
+              <div class="ex-en">He opened the door and entered the room.</div>
+            </div>
+            <div class="example-pair">
+              <div class="ex-label">AR</div>
+              <div class="ex-ar">فتح الباب ودخل الغرفة.</div>
+            </div>
+            <div class="example-pair">
+              <div class="ex-label">📝</div>
+              <div style="color:var(--text2);font-size:0.83rem">One-to-one works well here because the sentence structure is compatible. "He" (the subject) is dropped in Arabic as it is implicit in the verb conjugation.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="lit-direct" class="tab-panel">
+      <div class="grammar-box">
+        <h4 style="color:var(--accent);margin-bottom:0.75rem">4.1.1.3 Literal Translation of Meaning (Direct Translation)</h4>
+        <div class="prose">
+          <p>Here the translator moves beyond individual words and translates <strong>the meaning of phrases and clauses</strong>, keeping the structure of the source text but conveying meaning faithfully. This is sometimes called "direct translation."</p>
+          <p>It is the most common form of literal translation used in practice and strikes a balance between fidelity and readability.</p>
+        </div>
+        <div class="comparison">
+          <div class="comparison-side">
+            <div class="comparison-label"><span class="dot" style="background:#4fc3f7"></span>English Source</div>
+            <div class="comparison-text">It was raining cats and dogs.</div>
+          </div>
+          <div class="comparison-side">
+            <div class="comparison-label"><span class="dot" style="background:#f0a500"></span>Direct Translation</div>
+            <div class="comparison-text" dir="rtl">كانت تمطر بغزارة شديدة.</div>
+          </div>
+        </div>
+        <div class="note-box tip">
+          <div class="note-icon">✅</div>
+          <div>Direct translation captures <strong>meaning</strong> rather than imagery. The idiom "raining cats and dogs" is rendered as its intended meaning ("raining heavily") rather than translated literally — which would produce nonsense.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="intro-free">
+  <div class="section-header">
+    <div class="section-tag">Method 2</div>
+    <h2 class="section-title">Free Translation</h2>
+    <p class="section-desc">Free translation prioritises natural expression in the target language over structural fidelity to the source.</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="card" style="border-color:rgba(79,195,247,0.3)">
+        <div class="badge badge-blue" style="margin-bottom:0.75rem">Bound Free Translation</div>
+        <p style="color:var(--text2);font-size:0.88rem;line-height:1.7">The translator retains the <strong>general meaning and content</strong> of the source but is free to reorganize, rephrase and restructure in the target language. The TL text reads naturally but remains faithful to the original's ideas.</p>
+        <div class="note-box info" style="margin-top:0.75rem">
+          <div class="note-icon">📌</div>
+          <div>Best used for: literary texts, professional documents, news articles.</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="border-color:rgba(129,199,132,0.3)">
+        <div class="badge badge-green" style="margin-bottom:0.75rem">Loose Free Translation</div>
+        <p style="color:var(--text2);font-size:0.88rem;line-height:1.7">The translator departs significantly from the source text, conveying only the <strong>spirit and general impression</strong>. Content may be adapted, added to or reduced to serve the needs of the target audience.</p>
+        <div class="note-box warn" style="margin-top:0.75rem">
+          <div class="note-icon">⚠️</div>
+          <div>Risk: may stray too far from the original. Best for: advertising, adaptations, dubbing.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="example-block" style="margin-top:1.5rem">
+    <div class="example-header">Comparison: All Three Methods on One Sentence</div>
+    <div class="example-body">
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">"Break a leg!" (Theatre idiom: good luck)</div></div>
+      <div class="example-pair"><div class="ex-label">Word</div><div class="ex-ar" style="color:var(--accent2)">اكسر ساقاً! ← (wrong — nonsensical)</div></div>
+      <div class="example-pair"><div class="ex-label">Direct</div><div class="ex-ar" style="color:var(--accent)">حظاً موفقاً! ← (meaning preserved)</div></div>
+      <div class="example-pair"><div class="ex-label">Free</div><div class="ex-ar" style="color:var(--accent4)">بالتوفيق يا بطل! ← (spirit preserved, natural TL expression)</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="intro-process">
+  <div class="section-header">
+    <div class="section-tag">Process</div>
+    <h2 class="section-title">The Translation Process</h2>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-title">1. Reading & Comprehension</div>
+      <div class="timeline-desc">Read the source text carefully and completely. Identify the genre, register, purpose and intended audience. Note difficult terms and ambiguous passages.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-title">2. Identifying the Unit of Translation</div>
+      <div class="timeline-desc">The <strong>unit of translation</strong> is the segment you work with at a time — a word, phrase, clause or sentence. Choosing the right unit is critical: too small = unnatural, too large = imprecise. Most translators work at the <strong>clause or sentence level</strong>.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-title">3. First Draft</div>
+      <div class="timeline-desc">Produce a working translation without over-editing. Focus on conveying meaning. Leave difficult passages marked for later.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-title">4. Revision & Editing</div>
+      <div class="timeline-desc">Review for accuracy, naturalness and style. Check that the TL text reads as if originally written in that language — not as a translation. Ensure cultural equivalence.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-title">5. Final Proofreading</div>
+      <div class="timeline-desc">Check grammar, punctuation, formatting and consistency. Verify all proper nouns, numbers and technical terms are correct.</div>
+    </div>
+  </div>
+</section>
+
+<section id="intro-problems">
+  <div class="section-header">
+    <div class="section-tag">Overview</div>
+    <h2 class="section-title">Translation Problems</h2>
+    <p class="section-desc">The book categorises translation difficulties into four major types.</p>
+  </div>
+  <div class="grid-4">
+    <div class="card" onclick="showPage('ch1')" style="cursor:pointer;border-color:rgba(79,195,247,0.25)">
+      <div class="card-icon">🔤</div>
+      <div class="card-title" style="color:var(--accent3)">Grammatical</div>
+      <div class="card-desc">Structural differences between SL and TL: tenses, articles, pronouns, word order, verb forms.</div>
+    </div>
+    <div class="card" onclick="showPage('ch2')" style="cursor:pointer;border-color:rgba(240,165,0,0.25)">
+      <div class="card-icon">📖</div>
+      <div class="card-title" style="color:var(--accent)">Lexical</div>
+      <div class="card-desc">Meaning-level problems: synonymy, polysemy, idioms, collocations and cultural gaps.</div>
+    </div>
+    <div class="card" onclick="showPage('ch3')" style="cursor:pointer;border-color:rgba(224,92,92,0.25)">
+      <div class="card-icon">✍️</div>
+      <div class="card-title" style="color:var(--accent2)">Stylistic</div>
+      <div class="card-desc">Style-level problems: formality, irony, parallelism, passive/active and register mismatch.</div>
+    </div>
+    <div class="card" onclick="showPage('ch4')" style="cursor:pointer;border-color:rgba(129,199,132,0.25)">
+      <div class="card-icon">🎵</div>
+      <div class="card-title" style="color:var(--accent4)">Phonological</div>
+      <div class="card-desc">Sound-level problems: poetry, rhyme, rhythm, wordplay and advertisements.</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ========== CHAPTER 1 ========== -->
+<div id="page-ch1" class="page">
+<div class="mini-nav">
+  <a href="#ch1-intro">Intro</a>
+  <a href="#ch1-be">BE</a>
+  <a href="#ch1-do">DO</a>
+  <a href="#ch1-have">HAVE</a>
+  <a href="#ch1-modals">Modals</a>
+  <a href="#ch1-questions">Questions</a>
+  <a href="#ch1-neg">Negation</a>
+  <a href="#ch1-sentences">Nominal/Verbal</a>
+  <a href="#ch1-order">Word Order</a>
+  <a href="#ch1-pronouns">Pronouns</a>
+  <a href="#ch1-participles">Participles</a>
+  <a href="#ch1-adj">Adjectives</a>
+  <a href="#ch1-tenses">Tenses</a>
+  <a href="#ch1-articles">Articles</a>
+  <a href="#ch1-connect">Connectors</a>
+</div>
+
+<section id="ch1-intro">
+  <div class="section-header">
+    <div class="section-tag">Chapter One</div>
+    <h2 class="section-title">Grammatical Problems</h2>
+    <p class="section-desc">English and Arabic have very different grammatical architectures. This chapter systematically explores each area of divergence.</p>
+  </div>
+  <div class="note-box info">
+    <div class="note-icon">📌</div>
+    <div>Arabic is a <strong>root-based, VSO (Verb-Subject-Object)</strong> language with grammatical gender, dual forms and case inflections. English is an <strong>SVO</strong> language with a largely analytic grammar. These differences create systematic translation challenges.</div>
+  </div>
+  <div class="grid-4" style="margin-top:1.5rem">
+    <div class="card" style="text-align:center;padding:1rem">
+      <div style="font-size:1.5rem;margin-bottom:0.4rem">🏗️</div>
+      <div style="font-weight:700;font-size:0.88rem">17 Topics</div>
+      <div style="color:var(--text2);font-size:0.78rem">Systematic coverage</div>
+    </div>
+    <div class="card" style="text-align:center;padding:1rem">
+      <div style="font-size:1.5rem;margin-bottom:0.4rem">🔁</div>
+      <div style="font-weight:700;font-size:0.88rem">Before/After</div>
+      <div style="color:var(--text2);font-size:0.78rem">Side-by-side comparisons</div>
+    </div>
+    <div class="card" style="text-align:center;padding:1rem">
+      <div style="font-size:1.5rem;margin-bottom:0.4rem">💡</div>
+      <div style="font-weight:700;font-size:0.88rem">Rules & Tips</div>
+      <div style="color:var(--text2);font-size:0.78rem">Actionable guidance</div>
+    </div>
+    <div class="card" style="text-align:center;padding:1rem">
+      <div style="font-size:1.5rem;margin-bottom:0.4rem">⚠️</div>
+      <div style="font-weight:700;font-size:0.88rem">Common Mistakes</div>
+      <div style="color:var(--text2);font-size:0.78rem">Errors to avoid</div>
+    </div>
+  </div>
+</section>
+
+<section id="ch1-be">
+  <div class="section-header">
+    <div class="section-tag">1.1</div>
+    <h2 class="section-title">Translation of Verb "BE"</h2>
+    <p class="section-desc">The English verb "be" has no single Arabic equivalent — it functions in multiple ways requiring different translations.</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'be-tabs','be-present')">Present Tense</button>
+    <button class="tab-btn" onclick="switchTab(this,'be-tabs','be-past')">Past Tense</button>
+    <button class="tab-btn" onclick="switchTab(this,'be-tabs','be-passive')">Passive</button>
+    <button class="tab-btn" onclick="switchTab(this,'be-tabs','be-progressive')">Progressive</button>
+  </div>
+  <div id="be-tabs">
+    <div id="be-present" class="tab-panel active">
+      <div class="grammar-box">
+        <div class="note-box warn">
+          <div class="note-icon">🔑</div>
+          <div>In Arabic, <strong>present-tense "is/am/are" is typically OMITTED</strong> — the nominal sentence (جملة اسمية) does not require a copula in the present tense.</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">He is a doctor.</div>
+          <div class="ar">هو طبيب. ← (no verb needed)</div>
+          <div class="note">The Arabic simply juxtaposes subject + predicate. "هو" (he) + "طبيب" (doctor).</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">The house is big.</div>
+          <div class="ar">البيت كبير.</div>
+          <div class="note">Again, no "is" in Arabic present nominal sentence.</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">They are students.</div>
+          <div class="ar">هم طلاب.</div>
+        </div>
+      </div>
+    </div>
+    <div id="be-past" class="tab-panel">
+      <div class="grammar-box">
+        <div class="note-box info">
+          <div class="note-icon">📌</div>
+          <div>In past tense, Arabic uses <strong>كان</strong> (kāna) as the equivalent of "was/were."</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">He was a doctor.</div>
+          <div class="ar">كان طبيباً.</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">They were students.</div>
+          <div class="ar">كانوا طلاباً.</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">The house was big.</div>
+          <div class="ar">كان البيت كبيراً.</div>
+        </div>
+      </div>
+    </div>
+    <div id="be-passive" class="tab-panel">
+      <div class="grammar-box">
+        <div class="prose">
+          <p>When "be" functions as a <strong>passive auxiliary</strong>, it is translated using the Arabic passive verb form (المبني للمجهول), which changes the vowel pattern of the verb root.</p>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">The door was opened.</div>
+          <div class="ar">فُتح الباب.</div>
+          <div class="note">Arabic passive: change internal vowels of the verb (فتح → فُتح)</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">The book has been written.</div>
+          <div class="ar">كُتب الكتاب.</div>
+        </div>
+      </div>
+    </div>
+    <div id="be-progressive" class="tab-panel">
+      <div class="grammar-box">
+        <div class="prose"><p>For the progressive aspect (am/is/are + -ing), Arabic uses <strong>كان + يفعل</strong> structure or other periphrastic constructions.</p></div>
+        <div class="grammar-rule">
+          <div class="en">She is reading a book.</div>
+          <div class="ar">هي تقرأ كتاباً. / هي تقوم بقراءة كتاب.</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">He was working hard.</div>
+          <div class="ar">كان يعمل بجد.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mistake-card">
+    <div class="wrong">❌ He is a student → هو هو طالب (repeating pronoun unnecessarily)</div>
+    <div class="right">✅ He is a student → طالب / هو طالب</div>
+    <div class="explanation">The pronoun can be dropped in Arabic since it is encoded in verb forms and context.</div>
+  </div>
+</section>
+
+<section id="ch1-do">
+  <div class="section-header">
+    <div class="section-tag">1.2</div>
+    <h2 class="section-title">Translation of Verb "DO"</h2>
+    <p class="section-desc">"Do" serves as an auxiliary in English for questions, negation and emphasis — none of which exist as a direct equivalent in Arabic.</p>
+  </div>
+  <div class="grid-2">
+    <div class="expandable open">
+      <div class="expandable-header" onclick="toggleExpand(this)">
+        <div class="expandable-title"><span>🔹</span> DO in Questions</div>
+        <div class="expandable-icon">›</div>
+      </div>
+      <div class="expandable-body">
+        <div class="expandable-content">
+          <div class="prose"><p>English uses "do/does/did" to form questions. Arabic forms questions using <strong>question words</strong> (هل، أ) or intonation — no auxiliary is needed.</p></div>
+          <div class="grammar-rule">
+            <div class="en">Do you speak Arabic?</div>
+            <div class="ar">هل تتكلم العربية؟</div>
+            <div class="note">"هل" is the interrogative particle. "Do" has no translation — the verb itself carries the question with "هل".</div>
+          </div>
+          <div class="grammar-rule">
+            <div class="en">Did he go to school?</div>
+            <div class="ar">هل ذهب إلى المدرسة؟</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="expandable">
+      <div class="expandable-header" onclick="toggleExpand(this)">
+        <div class="expandable-title"><span>🔹</span> DO for Emphasis</div>
+        <div class="expandable-icon">›</div>
+      </div>
+      <div class="expandable-body">
+        <div class="expandable-content">
+          <div class="prose"><p>Emphatic "do" (I DO love you) requires Arabic emphatic particles like <strong>لقد، إن، قد</strong> or repetition/intensification.</p></div>
+          <div class="grammar-rule">
+            <div class="en">I DO love you.</div>
+            <div class="ar">إنني أحبك حقاً. / لأنا أحبك.</div>
+          </div>
+          <div class="grammar-rule">
+            <div class="en">She does know the answer.</div>
+            <div class="ar">إنها تعرف الإجابة بالتأكيد.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="expandable">
+      <div class="expandable-header" onclick="toggleExpand(this)">
+        <div class="expandable-title"><span>🔹</span> DO in Negation</div>
+        <div class="expandable-icon">›</div>
+      </div>
+      <div class="expandable-body">
+        <div class="expandable-content">
+          <div class="prose"><p>English "don't/doesn't/didn't" negates verbs. Arabic uses <strong>لا، لم، لن، ما</strong> depending on tense and aspect.</p></div>
+          <div class="grammar-rule">
+            <div class="en">I don't know.</div>
+            <div class="ar">لا أعرف.</div>
+          </div>
+          <div class="grammar-rule">
+            <div class="en">He didn't go.</div>
+            <div class="ar">لم يذهب.</div>
+          </div>
+          <div class="grammar-rule">
+            <div class="en">She doesn't like coffee.</div>
+            <div class="ar">هي لا تحب القهوة.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="expandable">
+      <div class="expandable-header" onclick="toggleExpand(this)">
+        <div class="expandable-title"><span>🔹</span> DO as Substitute</div>
+        <div class="expandable-icon">›</div>
+      </div>
+      <div class="expandable-body">
+        <div class="expandable-content">
+          <div class="prose"><p>"Do" as a pro-verb (substituting a verb) must be translated by repeating the actual verb in Arabic or rephrasing.</p></div>
+          <div class="grammar-rule">
+            <div class="en">He works hard and so does she.</div>
+            <div class="ar">يعمل بجد وكذلك هي.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch1-have">
+  <div class="section-header">
+    <div class="section-tag">1.3</div>
+    <h2 class="section-title">Translation of Verb "HAVE"</h2>
+    <p class="section-desc">"Have" functions as both a main verb (possession) and an auxiliary (perfect aspect). Each requires a different Arabic approach.</p>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>HAVE = Possession</h4>
+      <div class="prose"><p>English "have" for possession is rendered using <strong>عنده / لديه / يملك</strong> in Arabic. Arabic expresses possession through prepositional or existential constructions, not a verb of "having."</p></div>
+      <div class="grammar-rule">
+        <div class="en">I have a car.</div>
+        <div class="ar">عندي سيارة. / لدي سيارة.</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">She has two brothers.</div>
+        <div class="ar">عندها أخوان. / لديها أخوان.</div>
+      </div>
+    </div>
+    <div class="grammar-box">
+      <h4>HAVE = Perfect Auxiliary</h4>
+      <div class="prose"><p>As a perfect auxiliary (have + past participle), "have" is often translated using <strong>قد + perfect verb</strong> or contextually with the simple past.</p></div>
+      <div class="grammar-rule">
+        <div class="en">I have seen that film.</div>
+        <div class="ar">لقد شاهدت ذلك الفيلم. / قد شاهدت ذلك الفيلم.</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">They have arrived.</div>
+        <div class="ar">لقد وصلوا. / وصلوا بالفعل.</div>
+      </div>
+    </div>
+  </div>
+  <div class="note-box warn" style="margin-top:1rem">
+    <div class="note-icon">⚠️</div>
+    <div>Arabic does not have a grammaticalised perfect tense system like English. The translator must use context (adverbs, discourse markers) to signal the temporal meaning of the perfect where لقد is insufficient.</div>
+  </div>
+</section>
+
+<section id="ch1-modals">
+  <div class="section-header">
+    <div class="section-tag">1.4</div>
+    <h2 class="section-title">Translation of Modals</h2>
+    <p class="section-desc">English modals (can, could, may, might, must, shall, should, will, would) express a range of meanings — ability, permission, obligation, possibility — that require different Arabic expressions.</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="expandable open">
+        <div class="expandable-header" onclick="toggleExpand(this)">
+          <div class="expandable-title">CAN / COULD</div>
+          <div class="expandable-icon">›</div>
+        </div>
+        <div class="expandable-body">
+          <div class="expandable-content">
+            <div class="meaning-layers">
+              <div class="meaning-layer"><div class="meaning-layer-label">Ability</div><div>يستطيع / يقدر على → "I can swim" = أستطيع السباحة</div></div>
+              <div class="meaning-layer"><div class="meaning-layer-label">Permission</div><div>يُسمح له / ممكن → "Can I leave?" = هل يمكنني المغادرة؟</div></div>
+              <div class="meaning-layer"><div class="meaning-layer-label">Possibility</div><div>من الممكن → "It could rain" = قد تمطر</div></div>
+              <div class="meaning-layer"><div class="meaning-layer-label">Polite Req.</div><div>هل يمكنك → "Could you help?" = هل يمكنك المساعدة؟</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="expandable" style="margin-top:0.6rem">
+        <div class="expandable-header" onclick="toggleExpand(this)">
+          <div class="expandable-title">MAY / MIGHT</div>
+          <div class="expandable-icon">›</div>
+        </div>
+        <div class="expandable-body">
+          <div class="expandable-content">
+            <div class="meaning-layers">
+              <div class="meaning-layer"><div class="meaning-layer-label">Permission</div><div>يُسمح / يجوز → "You may go" = يمكنك الذهاب</div></div>
+              <div class="meaning-layer"><div class="meaning-layer-label">Possibility</div><div>ربما / قد → "It may rain" = ربما تمطر / قد تمطر</div></div>
+              <div class="meaning-layer"><div class="meaning-layer-label">Weaker Poss.</div><div>ربما / من المحتمل → "He might be late" = ربما يتأخر</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="expandable open">
+        <div class="expandable-header" onclick="toggleExpand(this)">
+          <div class="expandable-title">MUST / SHOULD</div>
+          <div class="expandable-icon">›</div>
+        </div>
+        <div class="expandable-body">
+          <div class="expandable-content">
+            <div class="meaning-layers">
+              <div class="meaning-layer"><div class="meaning-layer-label">Obligation</div><div>يجب / ينبغي → "You must go" = يجب أن تذهب</div></div>
+              <div class="meaning-layer"><div class="meaning-layer-label">Logical Nec.</div><div>لا بد أن → "He must be tired" = لا بد أنه متعب</div></div>
+              <div class="meaning-layer"><div class="meaning-layer-label">Should</div><div>ينبغي / يجدر → "You should rest" = ينبغي أن ترتاح</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="expandable" style="margin-top:0.6rem">
+        <div class="expandable-header" onclick="toggleExpand(this)">
+          <div class="expandable-title">WILL / WOULD</div>
+          <div class="expandable-icon">›</div>
+        </div>
+        <div class="expandable-body">
+          <div class="expandable-content">
+            <div class="meaning-layers">
+              <div class="meaning-layer"><div class="meaning-layer-label">Future</div><div>سـ / سوف → "She will come" = ستأتي / سوف تأتي</div></div>
+              <div class="meaning-layer"><div class="meaning-layer-label">Willingness</div><div>يوافق / يريد → "I will help" = سأساعد</div></div>
+              <div class="meaning-layer"><div class="meaning-layer-label">Conditional</div><div>كان سيفعل → "I would go" = كنت سأذهب</div></div>
+              <div class="meaning-layer"><div class="meaning-layer-label">Habit (Past)</div><div>كان عادةً → "He would walk" = كان يمشي عادةً</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note-box tip" style="margin-top:1rem">
+    <div class="note-icon">💡</div>
+    <div><strong>Key tip:</strong> English modals are heavily polysemous — the same modal carries different meanings depending on context. Always identify the <em>specific meaning</em> before choosing the Arabic equivalent. "Can" for ability ≠ "can" for permission.</div>
+  </div>
+</section>
+
+<section id="ch1-questions">
+  <div class="section-header">
+    <div class="section-tag">1.5</div>
+    <h2 class="section-title">Translation of Questions</h2>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>Yes/No Questions</h4>
+      <div class="prose"><p>English inverts subject-auxiliary. Arabic uses <strong>هل</strong> or <strong>أ</strong> before the sentence without inversion.</p></div>
+      <div class="grammar-rule">
+        <div class="en">Is he a teacher?</div>
+        <div class="ar">هل هو مدرس؟</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">Have you eaten?</div>
+        <div class="ar">هل أكلت؟</div>
+      </div>
+    </div>
+    <div class="grammar-box">
+      <h4>Wh- Questions</h4>
+      <div class="prose"><p>Question words map as follows: Who=مَن, What=ماذا/ما, Where=أين, When=متى, Why=لماذا, How=كيف, Which=أيّ.</p></div>
+      <div class="grammar-rule">
+        <div class="en">What is he doing?</div>
+        <div class="ar">ماذا يفعل؟</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">Why did she leave?</div>
+        <div class="ar">لماذا غادرت؟</div>
+      </div>
+    </div>
+  </div>
+  <div class="grammar-box" style="margin-top:1rem">
+    <h4>Tag Questions</h4>
+    <div class="prose"><p>English tag questions (isn't it? don't you? etc.) have no direct equivalent in Arabic. They are translated with expressions like <strong>أليس كذلك؟ / أليس كذا؟</strong> or simplified.</p></div>
+    <div class="grammar-rule">
+      <div class="en">It's a nice day, isn't it?</div>
+      <div class="ar">إنه يوم جميل، أليس كذلك؟</div>
+    </div>
+    <div class="grammar-rule">
+      <div class="en">You like coffee, don't you?</div>
+      <div class="ar">أنت تحب القهوة، أليس كذلك؟</div>
+    </div>
+  </div>
+</section>
+
+<section id="ch1-neg">
+  <div class="section-header">
+    <div class="section-tag">1.6</div>
+    <h2 class="section-title">Translation of Negation</h2>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>Negation Particles in Arabic</h4>
+      <div class="grammar-rule">
+        <div class="en">Present: don't/doesn't → <span style="color:var(--accent)">لا</span></div>
+        <div class="ar">لا أعرف / لا يعرف</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">Past: didn't → <span style="color:var(--accent)">لم</span> + جزم</div>
+        <div class="ar">لم يذهب / لم تأتِ</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">Future: won't → <span style="color:var(--accent)">لن</span> + نصب</div>
+        <div class="ar">لن يذهب / لن تأتي</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">Nominal: is not → <span style="color:var(--accent)">ليس</span></div>
+        <div class="ar">ليس طبيباً / ليست هنا</div>
+      </div>
+    </div>
+    <div>
+      <div class="note-box warn">
+        <div class="note-icon">⚠️</div>
+        <div><strong>Double negation:</strong> English "not any" / "nothing" / "nowhere" in Arabic requires careful handling. Arabic does not use double negation in the same way.</div>
+      </div>
+      <div class="example-block" style="margin-top:1rem">
+        <div class="example-header">Negation Examples</div>
+        <div class="example-body">
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">I don't know anything.</div></div>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">لا أعرف شيئاً.</div></div>
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Nobody came.</div></div>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">لم يأتِ أحد.</div></div>
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">It's not ready yet.</div></div>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">لم يكن جاهزاً بعد.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch1-sentences">
+  <div class="section-header">
+    <div class="section-tag">1.7</div>
+    <h2 class="section-title">Nominal vs. Verbal Sentences</h2>
+    <p class="section-desc">Arabic has two fundamental sentence types. English mostly uses only verbal sentences. This structural difference is one of the most important in Arabic-English translation.</p>
+  </div>
+  <div class="comparison" style="margin-bottom:1.5rem">
+    <div class="comparison-side">
+      <div class="comparison-label"><span class="dot" style="background:#4fc3f7"></span>Verbal Sentence (جملة فعلية)</div>
+      <div class="comparison-text">Begins with a <span class="highlight2">verb</span>.<br>VSO order: فعل + فاعل + مفعول<br><br>ذهب <span class="highlight2">الولد</span> إلى المدرسة.<br>→ "The boy went to school."</div>
+    </div>
+    <div class="comparison-side">
+      <div class="comparison-label"><span class="dot" style="background:#f0a500"></span>Nominal Sentence (جملة اسمية)</div>
+      <div class="comparison-text">Begins with a <span class="highlight">noun/pronoun</span>.<br>Subject + Predicate (no verb needed in present)<br><br><span class="highlight">الولد</span> ذكي.<br>→ "The boy is intelligent."</div>
+    </div>
+  </div>
+  <div class="note-box info">
+    <div class="note-icon">💡</div>
+    <div>When translating an English sentence into Arabic, the translator must decide: <strong>should this be a nominal or verbal sentence?</strong> The choice affects meaning emphasis, formality and naturalness. Stative meanings (being, having a quality) tend toward nominal; dynamic actions toward verbal.</div>
+  </div>
+  <div class="example-block" style="margin-top:1rem">
+    <div class="example-header">English → Arabic Sentence Type Decision</div>
+    <div class="example-body">
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">He is intelligent.</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">هو ذكي. ← (Nominal — state/quality)</div></div>
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">He went to work.</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">ذهب إلى العمل. ← (Verbal — action)</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="ch1-order">
+  <div class="section-header">
+    <div class="section-tag">1.8</div>
+    <h2 class="section-title">Word Order</h2>
+    <p class="section-desc">English is SVO (Subject-Verb-Object). Arabic is VSO (Verb-Subject-Object) for verbal sentences, but SVO for nominal sentences.</p>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>English vs Arabic Order</h4>
+      <div class="flow" style="flex-direction:column;align-items:flex-start;gap:0.4rem">
+        <div><span class="badge badge-blue">English</span> &nbsp; <span class="flow-step">Subject</span> <span class="flow-arrow">→</span> <span class="flow-step">Verb</span> <span class="flow-arrow">→</span> <span class="flow-step">Object</span></div>
+        <div><span class="badge badge-gold">Arabic Verbal</span> &nbsp; <span class="flow-step">Verb</span> <span class="flow-arrow">→</span> <span class="flow-step">Subject</span> <span class="flow-arrow">→</span> <span class="flow-step">Object</span></div>
+      </div>
+      <div class="grammar-rule" style="margin-top:1rem">
+        <div class="en">The student (S) read (V) the book (O).</div>
+        <div class="ar">قرأ (V) الطالب (S) الكتاب (O).</div>
+      </div>
+    </div>
+    <div class="grammar-box">
+      <h4>Adjective Position</h4>
+      <div class="note-box warn" style="margin-top:0;margin-bottom:0.75rem">
+        <div class="note-icon">🔄</div>
+        <div>English adjectives precede nouns. Arabic adjectives <strong>follow</strong> nouns and must agree in gender, number and definiteness.</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">a beautiful <span style="color:var(--accent)">house</span></div>
+        <div class="ar">بيت <span style="color:var(--accent)">جميل</span> ← (noun then adjective)</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">the big <span style="color:var(--accent)">city</span></div>
+        <div class="ar">المدينة <span style="color:var(--accent)">الكبيرة</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch1-pronouns">
+  <div class="section-header">
+    <div class="section-tag">1.9</div>
+    <h2 class="section-title">Translation of Personal Pronouns</h2>
+    <p class="section-desc">Arabic has a richer pronoun system than English: dual forms, gender-differentiated second and third persons, and attached (enclitic) pronouns.</p>
+  </div>
+  <div class="example-block">
+    <div class="example-header">English Pronoun → Arabic Equivalents</div>
+    <div class="example-body">
+      <div class="example-pair"><div class="ex-label">I</div><div class="ex-en">أنا</div></div>
+      <div class="example-pair"><div class="ex-label">You (m)</div><div class="ex-en">أنتَ</div></div>
+      <div class="example-pair"><div class="ex-label">You (f)</div><div class="ex-en">أنتِ</div></div>
+      <div class="example-pair"><div class="ex-label">You (pl)</div><div class="ex-en">أنتم / أنتن</div></div>
+      <div class="example-pair"><div class="ex-label">He</div><div class="ex-en">هو</div></div>
+      <div class="example-pair"><div class="ex-label">She</div><div class="ex-en">هي</div></div>
+      <div class="example-pair"><div class="ex-label">They (m)</div><div class="ex-en">هم</div></div>
+      <div class="example-pair"><div class="ex-label">They (f)</div><div class="ex-en">هن</div></div>
+      <div class="example-pair"><div class="ex-label">They (2)</div><div class="ex-en">هما ← (dual — no English equivalent!)</div></div>
+      <div class="example-pair"><div class="ex-label">We</div><div class="ex-en">نحن</div></div>
+    </div>
+  </div>
+  <div class="note-box info" style="margin-top:1rem">
+    <div class="note-icon">💡</div>
+    <div>English uses <strong>"you"</strong> for singular and plural, formal and informal. Arabic distinguishes all of these. When translating from English, the translator must infer from context whether the addressee is male/female, singular/plural, formal/informal.</div>
+  </div>
+  <div class="note-box warn">
+    <div class="note-icon">⚠️</div>
+    <div>English "it" referring to objects has no equivalent in Arabic — Arabic assigns gender to all nouns. Translate according to the grammatical gender of the Arabic noun.</div>
+  </div>
+</section>
+
+<section id="ch1-participles">
+  <div class="section-header">
+    <div class="section-tag">1.10 / 1.11</div>
+    <h2 class="section-title">Translation of Participles</h2>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>Present Participle (-ing)</h4>
+      <div class="prose"><p>The English present participle serves many functions: as an adjective, a noun (gerund), or in participial phrases. Each requires a different Arabic approach.</p></div>
+      <div class="grammar-rule">
+        <div class="en">The running water (adjective)</div>
+        <div class="ar">الماء الجاري</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">Swimming is healthy (gerund/noun)</div>
+        <div class="ar">السباحة صحية.</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">Walking down the street, he saw her.</div>
+        <div class="ar">بينما كان يمشي في الشارع، رآها.</div>
+        <div class="note">Participial phrase → Arabic relative/adverbial clause</div>
+      </div>
+    </div>
+    <div class="grammar-box">
+      <h4>Past Participle</h4>
+      <div class="prose"><p>Past participles function as adjectives or in passive constructions. Arabic uses the <span class="gloss" data-def="The Arabic pattern فَعيل or مفعول used for passive meanings">اسم المفعول</span> pattern.</p></div>
+      <div class="grammar-rule">
+        <div class="en">a broken window</div>
+        <div class="ar">نافذة مكسورة</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">the written letter</div>
+        <div class="ar">الرسالة المكتوبة</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">He seemed confused.</div>
+        <div class="ar">بدا مرتبكاً.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch1-adj">
+  <div class="section-header">
+    <div class="section-tag">1.12</div>
+    <h2 class="section-title">Translation of Adjectives</h2>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>Comparative & Superlative</h4>
+      <div class="grammar-rule">
+        <div class="en">bigger → أكبر / أكثر كبراً</div>
+        <div class="ar">الأكبر (superlative)</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">more beautiful</div>
+        <div class="ar">أجمل (Arabic uses أفعل pattern)</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">the most important</div>
+        <div class="ar">الأكثر أهمية / الأهم</div>
+      </div>
+    </div>
+    <div class="grammar-box">
+      <h4>Agreement Rules</h4>
+      <div class="note-box info" style="margin-top:0">
+        <div class="note-icon">📌</div>
+        <div>Arabic adjectives must agree with their nouns in: <strong>gender</strong> (m/f), <strong>number</strong> (singular/dual/plural), <strong>definiteness</strong> (definite/indefinite) and <strong>case</strong>.</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">a new house / a new car / new cars</div>
+        <div class="ar">بيت جديد / سيارة جديدة / سيارات جديدة</div>
+        <div class="note">Adjective changes form to match noun gender and number</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch1-tenses">
+  <div class="section-header">
+    <div class="section-tag">1.13</div>
+    <h2 class="section-title">Translation of Tenses</h2>
+    <p class="section-desc">English has a complex tense system (12 tenses). Arabic grammar distinguishes primarily between <strong>perfect (ماضي)</strong>, <strong>imperfect (مضارع)</strong>, and <strong>future</strong>.</p>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>Simple Tenses</h4>
+      <div class="grammar-rule">
+        <div class="en">He works. (simple present)</div>
+        <div class="ar">هو يعمل. / يعمل.</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">He worked. (simple past)</div>
+        <div class="ar">عمل.</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">He will work. (future)</div>
+        <div class="ar">سيعمل. / سوف يعمل.</div>
+      </div>
+    </div>
+    <div class="grammar-box">
+      <h4>Perfect Tenses</h4>
+      <div class="grammar-rule">
+        <div class="en">He has worked. (present perfect)</div>
+        <div class="ar">لقد عمل. / عمل بالفعل.</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">He had worked. (past perfect)</div>
+        <div class="ar">كان قد عمل.</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">He will have worked.</div>
+        <div class="ar">سيكون قد عمل.</div>
+      </div>
+    </div>
+  </div>
+  <div class="grammar-box" style="margin-top:1rem">
+    <h4>Conditional Sentences</h4>
+    <div class="grid-2">
+      <div>
+        <div class="grammar-rule">
+          <div class="en">If I study, I will pass. (Type 1)</div>
+          <div class="ar">إذا درستُ، سأنجح.</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">If I studied, I would pass. (Type 2)</div>
+          <div class="ar">لو درستُ، لنجحتُ.</div>
+        </div>
+      </div>
+      <div>
+        <div class="grammar-rule">
+          <div class="en">If I had studied, I would have passed. (Type 3)</div>
+          <div class="ar">لو كنتُ قد درستُ، لكنتُ قد نجحتُ.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch1-articles">
+  <div class="section-header">
+    <div class="section-tag">1.16</div>
+    <h2 class="section-title">Translation of Articles</h2>
+    <p class="section-desc">English has two articles: definite "the" and indefinite "a/an". Arabic has only a definite article <strong>ال</strong> — indefiniteness is marked by absence of the article.</p>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <div class="grammar-rule">
+        <div class="en">the book (definite)</div>
+        <div class="ar">الكتاب ← (ال prefix)</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">a book (indefinite)</div>
+        <div class="ar">كتاب ← (no article = indefinite)</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">books (plural indefinite)</div>
+        <div class="ar">كتب</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">the books (plural definite)</div>
+        <div class="ar">الكتب</div>
+      </div>
+    </div>
+    <div>
+      <div class="note-box warn">
+        <div class="note-icon">⚠️</div>
+        <div>English uses "the" for generic reference ("The lion is dangerous"). Arabic often uses the indefinite for generic statements: <br>الأسد خطير = أسد خطير في مواقف معينة. Context determines the choice.</div>
+      </div>
+      <div class="note-box info" style="margin-top:0.75rem">
+        <div class="note-icon">💡</div>
+        <div>Sun letters (الشمسية): when ال is followed by certain letters (ت، ث، د، ذ...), the ل is assimilated to the following consonant: الشمس (al-shams → ash-shams).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch1-connect">
+  <div class="section-header">
+    <div class="section-tag">1.17</div>
+    <h2 class="section-title">Translation of Sentence Connectors</h2>
+    <p class="section-desc">Connectors are the glue of discourse. Choosing the right Arabic connector is crucial for naturalness and accuracy.</p>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>Additive Connectors</h4>
+      <div class="grammar-rule"><div class="en">and / also / moreover / furthermore</div><div class="ar">و / كذلك / علاوة على ذلك / فضلاً عن ذلك</div></div>
+    </div>
+    <div class="grammar-box">
+      <h4>Adversative Connectors</h4>
+      <div class="grammar-rule"><div class="en">but / however / yet / although</div><div class="ar">لكن / ومع ذلك / غير أن / رغم أن / بيد أن</div></div>
+    </div>
+    <div class="grammar-box">
+      <h4>Causal Connectors</h4>
+      <div class="grammar-rule"><div class="en">because / since / therefore / thus / hence</div><div class="ar">لأن / إذ / لذلك / وبالتالي / ومن ثَمَّ</div></div>
+    </div>
+    <div class="grammar-box">
+      <h4>Temporal Connectors</h4>
+      <div class="grammar-rule"><div class="en">when / while / after / before / until / as soon as</div><div class="ar">عندما / بينما / بعد أن / قبل أن / حتى / بمجرد أن</div></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ========== CHAPTER 2 ========== -->
+<div id="page-ch2" class="page">
+<div class="mini-nav">
+  <a href="#ch2-intro">Intro</a>
+  <a href="#ch2-lit">Literal</a>
+  <a href="#ch2-syn">Synonymy</a>
+  <a href="#ch2-poly">Polysemy</a>
+  <a href="#ch2-coll">Collocations</a>
+  <a href="#ch2-idioms">Idioms</a>
+  <a href="#ch2-prov">Proverbs</a>
+  <a href="#ch2-meta">Metaphors</a>
+  <a href="#ch2-arab">Arabization</a>
+  <a href="#ch2-culture">Culture</a>
+</div>
+
+<section id="ch2-intro">
+  <div class="section-header">
+    <div class="section-tag">Chapter Two</div>
+    <h2 class="section-title">Lexical Problems</h2>
+    <p class="section-desc">Vocabulary is not a simple one-to-one mapping. Words carry multiple meanings, cultural connotations and collocational restrictions that create major translation challenges.</p>
+  </div>
+  <div class="grid-4">
+    <div class="card" style="text-align:center;padding:1rem"><div style="font-size:1.4rem">🔤</div><div style="font-weight:700;font-size:0.85rem;margin-top:0.4rem">Synonymy</div><div style="color:var(--text2);font-size:0.75rem">No two words mean exactly the same</div></div>
+    <div class="card" style="text-align:center;padding:1rem"><div style="font-size:1.4rem">🎭</div><div style="font-weight:700;font-size:0.85rem;margin-top:0.4rem">Polysemy</div><div style="color:var(--text2);font-size:0.75rem">One word, many meanings</div></div>
+    <div class="card" style="text-align:center;padding:1rem"><div style="font-size:1.4rem">🔗</div><div style="font-weight:700;font-size:0.85rem;margin-top:0.4rem">Collocations</div><div style="color:var(--text2);font-size:0.75rem">Words that go together</div></div>
+    <div class="card" style="text-align:center;padding:1rem"><div style="font-size:1.4rem">🌍</div><div style="font-weight:700;font-size:0.85rem;margin-top:0.4rem">Culture</div><div style="color:var(--text2);font-size:0.75rem">Cultural untranslatability</div></div>
+  </div>
+</section>
+
+<section id="ch2-lit">
+  <div class="section-header">
+    <div class="section-tag">2.1</div>
+    <h2 class="section-title">Literal Translation in Lexical Context</h2>
+    <p class="section-desc">Even at the lexical level, literal translation can succeed or fail depending on semantic overlap between languages.</p>
+  </div>
+  <div class="comparison">
+    <div class="comparison-side">
+      <div class="comparison-label"><span class="dot" style="background:#4fc3f7"></span>When Literal Works</div>
+      <div class="comparison-text">
+        <div style="margin-bottom:0.75rem">house → بيت ✅</div>
+        <div style="margin-bottom:0.75rem">book → كتاب ✅</div>
+        <div>write → يكتب ✅</div>
+      </div>
+    </div>
+    <div class="comparison-side">
+      <div class="comparison-label"><span class="dot" style="background:#e05c5c"></span>When Literal Fails</div>
+      <div class="comparison-text">
+        <div style="margin-bottom:0.75rem">kick the bucket → <span style="color:var(--accent2)">ركل الدلو ❌</span><br><span style="color:var(--accent4);font-size:0.78rem">should be: لقي حتفه ✅</span></div>
+        <div>run a business → <span style="color:var(--accent2)">يجري عملاً ❌</span><br><span style="color:var(--accent4);font-size:0.78rem">should be: يدير عملاً ✅</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch2-syn">
+  <div class="section-header">
+    <div class="section-tag">2.2</div>
+    <h2 class="section-title">Translation of Synonymy</h2>
+    <p class="section-desc">Near-synonyms in English (say, tell, speak, talk) may map to different Arabic words — or the same word — with different usage restrictions.</p>
+  </div>
+  <div class="note-box warn">
+    <div class="note-icon">⚠️</div>
+    <div>True synonymy (identical meaning in all contexts) is extremely rare in any language. What we call synonyms are almost always <strong>near-synonyms</strong> with subtle differences in connotation, register, or collocation.</div>
+  </div>
+  <div class="grid-2" style="margin-top:1.25rem">
+    <div class="grammar-box">
+      <h4>Example: SAY / TELL / SPEAK / TALK</h4>
+      <div class="grammar-rule">
+        <div class="en">He said something → قال شيئاً</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">He told me → أخبرني (requires indirect object)</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">He spoke → تكلم / خطب</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">He talked to her → تحدث إليها</div>
+      </div>
+      <div class="note">All are "synonyms" in English but require different Arabic verbs based on their specific meaning and grammatical context.</div>
+    </div>
+    <div class="grammar-box">
+      <h4>Example: BIG / LARGE / GREAT / HUGE</h4>
+      <div class="meaning-layers">
+        <div class="meaning-layer"><div class="meaning-layer-label">big</div>General size: كبير</div>
+        <div class="meaning-layer"><div class="meaning-layer-label">large</div>Larger scale: ضخم / واسع</div>
+        <div class="meaning-layer"><div class="meaning-layer-label">great</div>Greatness/importance: عظيم</div>
+        <div class="meaning-layer"><div class="meaning-layer-label">huge</div>Enormous: ضخم جداً / هائل</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch2-poly">
+  <div class="section-header">
+    <div class="section-tag">2.3</div>
+    <h2 class="section-title">Polysemy & Monosemy</h2>
+    <p class="section-desc">Polysemy — one word, multiple related meanings — is one of the most challenging lexical problems in translation.</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="grammar-box">
+        <h4>Polysemy Example: "RUN"</h4>
+        <div class="meaning-layers">
+          <div class="meaning-layer"><div class="meaning-layer-label">Physical</div>يجري / يركض</div>
+          <div class="meaning-layer"><div class="meaning-layer-label">Business</div>يدير (run a company)</div>
+          <div class="meaning-layer"><div class="meaning-layer-label">Flow</div>يتدفق (water runs)</div>
+          <div class="meaning-layer"><div class="meaning-layer-label">Duration</div>يمتد (the play runs for 2 hours)</div>
+        </div>
+        <div class="note-box tip" style="margin-top:0.75rem">
+          <div class="note-icon">💡</div>
+          <div>Context (collocational and situational) determines which meaning is intended. Never translate a polysemous word without checking context.</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="grammar-box">
+        <h4>Polysemy Example: "BREAK"</h4>
+        <div class="meaning-layers">
+          <div class="meaning-layer"><div class="meaning-layer-label">Shatter</div>يكسر (break a window)</div>
+          <div class="meaning-layer"><div class="meaning-layer-label">Violate</div>يخالف (break a law)</div>
+          <div class="meaning-layer"><div class="meaning-layer-label">Pause</div>استراحة (a break)</div>
+          <div class="meaning-layer"><div class="meaning-layer-label">News</div>يُذاع (the news broke)</div>
+        </div>
+        <div class="note-box warn" style="margin-top:0.75rem">
+          <div class="note-icon">⚠️</div>
+          <div><strong>Monosemy</strong> is the opposite: one word = one meaning (e.g. technical terms). These are easier to translate but still require checking the correct TL equivalent.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch2-coll">
+  <div class="section-header">
+    <div class="section-tag">2.4</div>
+    <h2 class="section-title">Translation of Collocations</h2>
+    <p class="section-desc">Collocations are word combinations that co-occur with statistically significant frequency. Literal translation of collocations often fails because different languages pair words differently.</p>
+  </div>
+  <div class="note-box warn">
+    <div class="note-icon">🔗</div>
+    <div>The challenge: Arabic and English <strong>collocate the same concepts with different verbs</strong>. You cannot assume that the English verb will work in Arabic with the same noun.</div>
+  </div>
+  <div class="example-block" style="margin-top:1rem">
+    <div class="example-header">English Collocations → Arabic</div>
+    <div class="example-body">
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">make a decision</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">اتخذ قراراً ✅ (NOT: صنع قراراً ❌)</div></div>
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">do homework</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">أنجز / حل الواجب المنزلي ✅</div></div>
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">heavy rain</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">مطر غزير ✅ (NOT: مطر ثقيل ❌)</div></div>
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">strong tea</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">شاي قوي / ثقيل ✅</div></div>
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">pay attention</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">انتبه / أَوْلِ اهتماماً ✅ (NOT: دفع انتباهاً ❌)</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="ch2-idioms">
+  <div class="section-header">
+    <div class="section-tag">2.5.1</div>
+    <h2 class="section-title">Translation of Idioms</h2>
+    <p class="section-desc">Idioms are expressions whose meaning cannot be derived from their individual words. They are culturally embedded and must be translated by equivalent expressions in the TL.</p>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>Strategies for Translating Idioms</h4>
+      <div class="timeline" style="margin-top:0.5rem">
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--accent4)"></div>
+          <div class="timeline-title" style="font-size:0.88rem">1. Find TL Equivalent Idiom</div>
+          <div class="timeline-desc">Best option. Find an Arabic idiom with the same meaning and similar imagery.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--accent3)"></div>
+          <div class="timeline-title" style="font-size:0.88rem">2. Use a Non-Idiomatic TL Expression</div>
+          <div class="timeline-desc">Explain the meaning in plain Arabic if no equivalent idiom exists.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--accent)"></div>
+          <div class="timeline-title" style="font-size:0.88rem">3. Paraphrase / Explanatory Translation</div>
+          <div class="timeline-desc">Translate the meaning with a descriptive phrase or footnote.</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="example-block">
+        <div class="example-header">Idiom Translation Examples</div>
+        <div class="example-body">
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">It's raining cats and dogs.</div></div>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">تمطر بغزارة شديدة. / المطر ينهمر بقوة.</div></div>
+          <hr>
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Bite the bullet.</div></div>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">تحمّل الألم / ابتلع المرارة.</div></div>
+          <hr>
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Kill two birds with one stone.</div></div>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">يضرب عصفورين بحجر واحد. ← (same imagery exists!)</div></div>
+          <hr>
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Once in a blue moon.</div></div>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">نادراً جداً / بين الحين والآخر.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch2-prov">
+  <div class="section-header">
+    <div class="section-tag">2.5.2</div>
+    <h2 class="section-title">Translation of Proverbs</h2>
+    <p class="section-desc">Proverbs are culturally-loaded expressions that encode wisdom. They may share the same meaning across cultures but use completely different imagery.</p>
+  </div>
+  <div class="example-block">
+    <div class="example-header">Proverb Translation — Strategies Illustrated</div>
+    <div class="example-body">
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Every cloud has a silver lining.</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">رب ضارة نافعة. ← (Different image, same wisdom)</div></div>
+      <hr>
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">A friend in need is a friend indeed.</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">الصديق وقت الضيق. ← (Near-equivalent Arabic proverb)</div></div>
+      <hr>
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Don't judge a book by its cover.</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">لا تحكم على الناس من مظاهرهم. / المظاهر خادعة.</div></div>
+      <hr>
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Time is money.</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">الوقت من ذهب.</div></div>
+    </div>
+  </div>
+  <div class="note-box info">
+    <div class="note-icon">💡</div>
+    <div><strong>Best practice:</strong> When a culturally equivalent proverb exists in Arabic, use it. When it doesn't, translate the meaning and use a footnote or explanation to explain the original cultural reference.</div>
+  </div>
+</section>
+
+<section id="ch2-meta">
+  <div class="section-header">
+    <div class="section-tag">2.6</div>
+    <h2 class="section-title">Translation of Metaphors</h2>
+    <p class="section-desc">Metaphors compare unlike things to create meaning. Their translatability depends on whether the underlying conceptual mapping is shared between cultures.</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'meta-tabs','meta-dead')">Dead Metaphors</button>
+    <button class="tab-btn" onclick="switchTab(this,'meta-tabs','meta-live')">Live Metaphors</button>
+    <button class="tab-btn" onclick="switchTab(this,'meta-tabs','meta-strategy')">Strategies</button>
+  </div>
+  <div id="meta-tabs">
+    <div id="meta-dead" class="tab-panel active">
+      <div class="grammar-box">
+        <div class="prose"><p>Dead metaphors are so conventionalised that we no longer perceive them as metaphors. They are easiest to translate because they often have direct equivalents.</p></div>
+        <div class="grammar-rule">
+          <div class="en">leg of a table → قائمة الطاولة</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">mouth of a river → مصب النهر</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">foot of a mountain → سفح الجبل</div>
+        </div>
+      </div>
+    </div>
+    <div id="meta-live" class="tab-panel">
+      <div class="grammar-box">
+        <div class="prose"><p>Live (creative) metaphors are fresh, literary, or unexpected. They must be translated carefully to preserve their effect.</p></div>
+        <div class="grammar-rule">
+          <div class="en">"Life is a journey full of detours."</div>
+          <div class="ar">"الحياة رحلة مليئة بالمنعطفات."</div>
+          <div class="note">Shared conceptual metaphor LIFE IS A JOURNEY — works in both languages</div>
+        </div>
+        <div class="grammar-rule">
+          <div class="en">"He has a heart of stone."</div>
+          <div class="ar">"قلبه من حجر." ← (same image exists)</div>
+        </div>
+      </div>
+    </div>
+    <div id="meta-strategy" class="tab-panel">
+      <div class="grammar-box">
+        <div class="timeline">
+          <div class="timeline-item"><div class="timeline-dot" style="background:var(--accent4)"></div><div class="timeline-title">Reproduce the Same Image</div><div class="timeline-desc">If the image works in the TL (shared cultural mapping), keep it.</div></div>
+          <div class="timeline-item"><div class="timeline-dot" style="background:var(--accent3)"></div><div class="timeline-title">Replace with TL Equivalent Image</div><div class="timeline-desc">Use an Arabic metaphor with the same meaning but different imagery.</div></div>
+          <div class="timeline-item"><div class="timeline-dot" style="background:var(--accent)"></div><div class="timeline-title">Convert to Simile</div><div class="timeline-desc">"Life is a journey" → "Life is like a journey" — adds "like/as" for clarity.</div></div>
+          <div class="timeline-item"><div class="timeline-dot" style="background:var(--accent2)"></div><div class="timeline-title">Paraphrase the Meaning</div><div class="timeline-desc">When image fails completely, translate the semantic content without the image.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch2-arab">
+  <div class="section-header">
+    <div class="section-tag">2.7</div>
+    <h2 class="section-title">Technical Translation: Arabization (التعريب)</h2>
+    <p class="section-desc">When a concept exists in English but not in Arabic, the translator may <em>arabize</em> the word — adapt the English word phonologically into Arabic.</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="grammar-box">
+        <h4>What is Arabization?</h4>
+        <div class="prose"><p>Arabization (التعريب) is the phonological and morphological adaptation of foreign words (primarily from English, French and Greek) into the Arabic sound system and grammatical structure.</p></div>
+        <div class="example-block">
+          <div class="example-header">Arabized Technical Terms</div>
+          <div class="example-body">
+            <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Television</div></div>
+            <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">تلفزيون (arabized) / تلفاز (coined Arabic term)</div></div>
+            <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Computer</div></div>
+            <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">كمبيوتر (arabized) / حاسوب (coined Arabic term)</div></div>
+            <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Internet</div></div>
+            <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">إنترنت (arabized) / شبكة المعلومات (descriptive)</div></div>
+            <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Democracy</div></div>
+            <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">ديمقراطية (arabized from Greek)</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="note-box info">
+        <div class="note-icon">📌</div>
+        <div><strong>Two approaches exist in the Arabic-speaking world:</strong>
+        <br><br>1. <strong>Arabization</strong>: Adapt the foreign word phonologically
+        <br>2. <strong>Coining</strong>: Create a new Arabic word from Arabic roots
+        <br><br>Usage varies by country and institution.</div>
+      </div>
+      <div class="note-box warn" style="margin-top:1rem">
+        <div class="note-icon">⚠️</div>
+        <div>Arabization is controversial among language purists who prefer coined Arabic roots. Modern Standard Arabic (MSA) often uses coined terms; colloquial Arabic tends to use arabized forms.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch2-culture">
+  <div class="section-header">
+    <div class="section-tag">2.9</div>
+    <h2 class="section-title">Translation and Culture</h2>
+    <p class="section-desc">Language is inseparable from culture. Some concepts simply do not exist across cultural boundaries — these are cases of <em>cultural untranslatability</em>.</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="grammar-box">
+        <h4>Cultural Gaps</h4>
+        <div class="prose"><p>When a concept in the SL has no equivalent in the TL culture, the translator has several options:</p></div>
+        <div class="timeline" style="margin-top:0.5rem">
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-title">Borrowing</div><div class="timeline-desc">Adopt the SL word as a loan word. (e.g. "cricket" stays "cricket")</div></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-title">Descriptive Translation</div><div class="timeline-desc">Describe the concept in TL. (e.g. "pub" = "حانة/مطعم إنجليزي")</div></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-title">Cultural Substitution</div><div class="timeline-desc">Replace with a TL cultural equivalent. (e.g. "Santa Claus" → contextual adaptation)</div></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-title">Footnotes / Glosses</div><div class="timeline-desc">Keep the SL word and add an explanatory note.</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="example-block">
+        <div class="example-header">Cultural Translation Challenges</div>
+        <div class="example-body">
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">"He had a pint at the pub."</div></div>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">شرب كأساً في الحانة. (descriptive)</div></div>
+          <hr>
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">"They played cricket all afternoon."</div></div>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">لعبوا الكريكيت طوال بعد الظهر. (borrowing)</div></div>
+          <hr>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">صلاة الفجر</div></div>
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">the dawn prayer / Fajr prayer (borrowing + descriptor)</div></div>
+          <hr>
+          <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">رمضان</div></div>
+          <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">Ramadan, the Islamic month of fasting (explanation)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note-box tip" style="margin-top:1rem">
+    <div class="note-icon">🌍</div>
+    <div>The translator is not just a linguist — they are a <strong>cultural mediator</strong>. Understanding both the SL and TL cultures is as important as understanding the languages themselves.</div>
+  </div>
+</section>
+</div>
+
+<!-- ========== CHAPTER 3 ========== -->
+<div id="page-ch3" class="page">
+<div class="mini-nav">
+  <a href="#ch3-intro">Intro</a>
+  <a href="#ch3-formal">Formality</a>
+  <a href="#ch3-front">Fronting</a>
+  <a href="#ch3-para">Parallelism</a>
+  <a href="#ch3-amb">Ambiguity</a>
+  <a href="#ch3-style">Complex/Simple</a>
+  <a href="#ch3-passive">Passive/Active</a>
+  <a href="#ch3-rep">Repetition</a>
+  <a href="#ch3-nom">Nominalization</a>
+  <a href="#ch3-irony">Irony</a>
+  <a href="#ch3-punct">Punctuation</a>
+</div>
+
+<section id="ch3-intro">
+  <div class="section-header">
+    <div class="section-tag">Chapter Three</div>
+    <h2 class="section-title">Stylistic Problems</h2>
+    <p class="section-desc">Style is how something is said — not just what is said. Different languages express the same content in very different stylistic ways. Preserving style in translation requires as much skill as preserving meaning.</p>
+  </div>
+  <div class="note-box info">
+    <div class="note-icon">🎨</div>
+    <div>Style includes: <strong>register</strong> (formal/informal), <strong>tone</strong> (serious/ironic/warm), <strong>syntax</strong> (complex/simple), <strong>rhetorical devices</strong> (parallelism, fronting, repetition), and <strong>punctuation</strong>. All of these are stylistically significant and require careful handling.</div>
+  </div>
+</section>
+
+<section id="ch3-formal">
+  <div class="section-header">
+    <div class="section-tag">3.1</div>
+    <h2 class="section-title">Style of Formality vs. Informality</h2>
+    <p class="section-desc">Register mismatch is a common translation error. Translating a formal text informally (or vice versa) distorts the style and function of the text.</p>
+  </div>
+  <div class="comparison">
+    <div class="comparison-side">
+      <div class="comparison-label"><span class="dot" style="background:#4fc3f7"></span>Formal Register</div>
+      <div class="comparison-text">
+        "I would be grateful if you could kindly inform me of your decision at your earliest convenience."<br>
+        <div class="ar" style="margin-top:0.5rem;direction:rtl;color:var(--accent)">يسعدني إعلامكم بأنني أنتظر ردكم في أقرب وقت ممكن.</div>
+      </div>
+    </div>
+    <div class="comparison-side">
+      <div class="comparison-label"><span class="dot" style="background:#81c784"></span>Informal Register</div>
+      <div class="comparison-text">
+        "Let me know what you decide, yeah?"<br>
+        <div class="ar" style="margin-top:0.5rem;direction:rtl;color:var(--accent4)">قولي بشو قررت.</div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:1.25rem">
+    <div class="grammar-box">
+      <h4>Formal Arabic Markers</h4>
+      <div class="grammar-rule"><div class="en">Formal pronouns: حضرتكم / سعادتكم</div></div>
+      <div class="grammar-rule"><div class="en">Full verb forms: يتفضلون / يتكرمون</div></div>
+      <div class="grammar-rule"><div class="en">Classical connectors: إذ / حيث / غير أن</div></div>
+      <div class="grammar-rule"><div class="en">Elaborate sentences, professional vocabulary</div></div>
+    </div>
+    <div class="grammar-box">
+      <h4>Informal Arabic Markers</h4>
+      <div class="grammar-rule"><div class="en">Colloquial pronouns: إنت / إنتي</div></div>
+      <div class="grammar-rule"><div class="en">Shortened forms: مش / بس</div></div>
+      <div class="grammar-rule"><div class="en">Dialect vocabulary, contractions</div></div>
+      <div class="grammar-rule"><div class="en">Simple, direct sentence structure</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="ch3-front">
+  <div class="section-header">
+    <div class="section-tag">3.2</div>
+    <h2 class="section-title">Style of Fronting</h2>
+    <p class="section-desc">Fronting moves an element to the beginning of a sentence to give it emphasis. It is a stylistic device in both English and Arabic, but the way it works differs.</p>
+  </div>
+  <div class="comparison">
+    <div class="comparison-side">
+      <div class="comparison-label"><span class="dot" style="background:#4fc3f7"></span>English Fronting</div>
+      <div class="comparison-text">
+        Normal: I have never seen such beauty.<br><br>
+        <span class="highlight2">Fronted:</span> <span class="highlight">Such beauty</span> I have never seen.<br>
+        (Object moved to front for emphasis)
+      </div>
+    </div>
+    <div class="comparison-side">
+      <div class="comparison-label"><span class="dot" style="background:#f0a500"></span>Arabic Equivalent</div>
+      <div class="comparison-text" dir="rtl">
+        عادي: لم أرَ مثل هذا الجمال قط.<br><br>
+        <span style="color:var(--accent)">للتأكيد:</span> مثل هذا الجمال لم أرَه قط.<br>
+        أو: ما رأيت مثل هذا الجمال قط!
+      </div>
+    </div>
+  </div>
+  <div class="note-box info" style="margin-top:1rem">
+    <div class="note-icon">💡</div>
+    <div>In Arabic, fronting is also achieved through the <strong>تقديم وتأخير</strong> (advancement and delay) rhetorical device, which is well-established in Arabic rhetoric and can be used to convey the emphasis of the original.</div>
+  </div>
+</section>
+
+<section id="ch3-para">
+  <div class="section-header">
+    <div class="section-tag">3.3</div>
+    <h2 class="section-title">Style of Parallelism</h2>
+    <p class="section-desc">Parallelism — repeating the same grammatical structure for rhetorical effect — is important in both languages but manifests differently.</p>
+  </div>
+  <div class="example-block">
+    <div class="example-header">Parallelism in Translation</div>
+    <div class="example-body">
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">"I came, I saw, I conquered." — Caesar</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">جئتُ، رأيتُ، انتصرتُ. ← (Parallel structure maintained)</div></div>
+      <hr>
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">"We shall fight on the beaches, we shall fight on the landing grounds, we shall fight in the fields…" — Churchill</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">سنقاتل على الشواطئ، سنقاتل على أراضي الإنزال، سنقاتل في الحقول…</div></div>
+      <div class="example-pair"><div class="ex-label">📝</div><div style="color:var(--text2);font-size:0.82rem">The anaphoric repetition of "we shall fight / سنقاتل" is preserved in translation — crucial for the rhetorical impact.</div></div>
+    </div>
+  </div>
+  <div class="note-box tip">
+    <div class="note-icon">✅</div>
+    <div>Arabic has a rich tradition of parallelism (التوازي / المقابلة). When translating parallel English structures, always maintain the parallel structure in Arabic — <strong>do not flatten it into prose</strong>.</div>
+  </div>
+</section>
+
+<section id="ch3-amb">
+  <div class="section-header">
+    <div class="section-tag">3.4</div>
+    <h2 class="section-title">Style of Ambiguity</h2>
+    <p class="section-desc">Ambiguity can be accidental (a translation problem) or intentional (a stylistic device). The translator must distinguish between the two.</p>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>Structural Ambiguity</h4>
+      <div class="prose"><p>A sentence has two possible grammatical parsings, creating two distinct meanings.</p></div>
+      <div class="grammar-rule">
+        <div class="en">"Flying planes can be dangerous."</div>
+        <div class="note">Meaning 1: The act of flying planes is dangerous.<br>Meaning 2: Planes that are flying can be dangerous.</div>
+        <div class="ar" style="margin-top:0.5rem">The translator must choose one interpretation based on context, OR if context is unclear, may add a qualifier.</div>
+      </div>
+    </div>
+    <div class="grammar-box">
+      <h4>Lexical Ambiguity</h4>
+      <div class="prose"><p>A word has multiple meanings, and the context does not clearly specify which is intended.</p></div>
+      <div class="grammar-rule">
+        <div class="en">"I saw her duck."</div>
+        <div class="note">Meaning 1: I saw her duck (the bird).<br>Meaning 2: I saw her duck (lower her head).</div>
+      </div>
+    </div>
+  </div>
+  <div class="note-box warn" style="margin-top:1rem">
+    <div class="note-icon">⚠️</div>
+    <div>When <strong>intentional ambiguity</strong> exists (literary texts, advertisements, humour), the translator must try to preserve the double meaning in the TL — a significant challenge that sometimes requires creative solutions or explanatory footnotes.</div>
+  </div>
+</section>
+
+<section id="ch3-passive">
+  <div class="section-header">
+    <div class="section-tag">3.8</div>
+    <h2 class="section-title">Passive vs. Active Style</h2>
+    <p class="section-desc">English uses the passive extensively in scientific, legal and journalistic texts. Arabic tends to prefer active constructions in many contexts.</p>
+  </div>
+  <div class="comparison">
+    <div class="comparison-side">
+      <div class="comparison-label"><span class="dot" style="background:#4fc3f7"></span>English Passive (Common)</div>
+      <div class="comparison-text">
+        "The experiment was conducted by researchers at MIT."<br><br>
+        "Mistakes were made."<br><br>
+        "The report has been submitted."
+      </div>
+    </div>
+    <div class="comparison-side">
+      <div class="comparison-label"><span class="dot" style="background:#f0a500"></span>Arabic Options</div>
+      <div class="comparison-text" dir="rtl">
+        أجرى باحثو MIT التجربة. (active — natural Arabic)<br>
+        ← OR → أُجريت التجربة بواسطة باحثي MIT.<br><br>
+        ارتُكبت أخطاء. / وقعت أخطاء.<br><br>
+        قُدّم التقرير.
+      </div>
+    </div>
+  </div>
+  <div class="note-box info" style="margin-top:1rem">
+    <div class="note-icon">💡</div>
+    <div>Arabic does have passive verb forms (المبني للمجهول), but in many contexts an <strong>active construction is more natural in Arabic</strong> even when the English uses passive. The translator should not feel obligated to mirror English passives mechanically.</div>
+  </div>
+</section>
+
+<section id="ch3-irony">
+  <div class="section-header">
+    <div class="section-tag">3.13</div>
+    <h2 class="section-title">Style of Irony</h2>
+    <p class="section-desc">Irony says the opposite of what is meant. Translating irony is one of the most challenging stylistic tasks because it relies on cultural knowledge and tone.</p>
+  </div>
+  <div class="example-block">
+    <div class="example-header">Irony Translation Examples</div>
+    <div class="example-body">
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">"Oh, brilliant! You've done it again." (said after a mistake)</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">آه، رائع! لقد فعلتها مجدداً. ← (tone preserved but may need context marker in Arabic)</div></div>
+      <hr>
+      <div class="example-pair"><div class="ex-label">EN</div><div class="ex-en">"What lovely weather!" (about terrible weather)</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">يا له من طقس رائع! ← (same ironic structure works)</div></div>
+    </div>
+  </div>
+  <div class="note-box warn" style="margin-top:1rem">
+    <div class="note-icon">⚠️</div>
+    <div>In Arabic, irony (السخرية / التهكم) is also a well-established rhetorical device. However, cultural contexts differ — what is ironic in English may need explicit contextual signals in Arabic for the same effect to be achieved.</div>
+  </div>
+</section>
+
+<section id="ch3-punct">
+  <div class="section-header">
+    <div class="section-tag">3.14</div>
+    <h2 class="section-title">Translation of Punctuation Marks</h2>
+    <p class="section-desc">Punctuation is part of meaning. English and Arabic have different punctuation conventions and even different quotation mark orientations.</p>
+  </div>
+  <div class="grid-2">
+    <div class="grammar-box">
+      <h4>Key Differences</h4>
+      <div class="grammar-rule">
+        <div class="en">Comma: English , → Arabic ، (different shape)</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">Question Mark: English ? → Arabic ؟ (mirrored)</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">Semicolon: English ; → Arabic ؛ (adapted)</div>
+      </div>
+      <div class="grammar-rule">
+        <div class="en">Quotation Marks: English " " → Arabic « » or " "</div>
+      </div>
+    </div>
+    <div class="grammar-box">
+      <h4>Functional Differences</h4>
+      <div class="prose">
+        <p>Beyond shape, punctuation marks have functional differences. English uses the <strong>colon</strong> to introduce lists and explanations more often than Arabic does. Arabic uses it but less systematically.</p>
+        <p>The <strong>dash</strong> (—) is used parenthetically in English; Arabic tends to use commas or bracketed phrases for the same purpose.</p>
+        <p>Excessive use of <strong>exclamation marks</strong> is more acceptable in Arabic than in formal English.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ========== CHAPTER 4 ========== -->
+<div id="page-ch4" class="page">
+<div class="mini-nav">
+  <a href="#ch4-intro">Introduction</a>
+  <a href="#ch4-misc">Miscellaneous</a>
+  <a href="#ch4-ads">Advertisements</a>
+  <a href="#ch4-poetry">Poetry</a>
+  <a href="#ch4-rhythm">Rhyme & Rhythm</a>
+  <a href="#ch4-literary">Literary Examples</a>
+</div>
+
+<section id="ch4-intro">
+  <div class="section-header">
+    <div class="section-tag">Chapter Four</div>
+    <h2 class="section-title">Phonological Problems</h2>
+    <p class="section-desc">When sound is meaning — rhyme, rhythm, alliteration, wordplay — translation faces its greatest challenge. The sounds of one language cannot be reproduced in another.</p>
+  </div>
+  <div class="note-box warn">
+    <div class="note-icon">🎵</div>
+    <div>Phonological translation problems arise whenever the <strong>form and sound of language carry meaning</strong> — poetry, songs, advertisements with wordplay, and rhyming texts. The challenge: meaning can be translated, but <em>sound patterns cannot</em>. The translator must choose between preserving meaning OR sound — rarely both.</div>
+  </div>
+  <div class="grid-2" style="margin-top:1.5rem">
+    <div class="card" style="border-color:rgba(129,199,132,0.3)">
+      <div class="card-icon">🎵</div>
+      <div class="card-title">Poetry Translation</div>
+      <div class="card-desc">Rhyme, metre, imagery, and meaning — all must be considered. Semantic translation vs. poetic translation are competing priorities.</div>
+    </div>
+    <div class="card" style="border-color:rgba(79,195,247,0.3)">
+      <div class="card-icon">📢</div>
+      <div class="card-title">Advertisement Translation</div>
+      <div class="card-desc">Slogans rely on sound (alliteration, rhyme, puns). Translators must often create new slogans that capture the effect, not the words.</div>
+    </div>
+  </div>
+</section>
+
+<section id="ch4-misc">
+  <div class="section-header">
+    <div class="section-tag">4.1</div>
+    <h2 class="section-title">Miscellaneous Phonological Examples</h2>
+  </div>
+  <div class="grammar-box">
+    <h4>Alliteration</h4>
+    <div class="prose"><p>Alliteration (repetition of the same initial consonant) creates a sound effect that is usually lost in translation. The translator must decide whether to sacrifice the alliteration for meaning or attempt creative alliteration in the TL.</p></div>
+    <div class="grammar-rule">
+      <div class="en">"She sells seashells by the seashore."</div>
+      <div class="ar">Cannot be reproduced literally. Option: create equivalent alliteration with Arabic /s/ or /sh/ sounds, sacrificing the meaning if necessary for the same phonological exercise.</div>
+    </div>
+  </div>
+  <div class="grammar-box" style="margin-top:1rem">
+    <h4>Puns & Wordplay</h4>
+    <div class="prose"><p>Puns exploit the same or similar sound with different meanings. They are nearly impossible to translate directly — a creative TL pun must be invented.</p></div>
+    <div class="grammar-rule">
+      <div class="en">"Time flies like an arrow; fruit flies like a banana."</div>
+      <div class="note">This pun exploits "flies" as verb (to fly) and noun (insects), and "like" as both comparative particle and verb. Virtually untranslatable directly — requires a completely different Arabic pun.</div>
+    </div>
+  </div>
+</section>
+
+<section id="ch4-ads">
+  <div class="section-header">
+    <div class="section-tag">4.2</div>
+    <h2 class="section-title">Advertisement Translation</h2>
+    <p class="section-desc">Advertising language is designed to persuade — using rhythm, rhyme, wordplay and cultural resonance. Direct translation almost always fails.</p>
+  </div>
+  <div class="note-box info">
+    <div class="note-icon">📢</div>
+    <div>Advertising translation is a <strong>creative process</strong> called <em>transcreation</em> — the translator does not translate words, they recreate the persuasive function and emotional effect of the original in the target language and culture.</div>
+  </div>
+  <div class="example-block" style="margin-top:1rem">
+    <div class="example-header">Advertising Translation Strategies</div>
+    <div class="example-body">
+      <div class="example-pair"><div class="ex-label">Slogan</div><div class="ex-en">"Just Do It." (Nike)</div></div>
+      <div class="example-pair"><div class="ex-label">AR</div><div class="ex-ar">افعلها فقط. / أنجزها. ← (meaning preserved, rhythm adapted)</div></div>
+      <hr>
+      <div class="example-pair"><div class="ex-label">Strategy</div><div style="color:var(--text2);font-size:0.83rem">For advertising: prioritise <strong>effect</strong> over literal meaning. A slogan that doesn't resonate culturally has failed, even if it is technically accurate.</div></div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:1rem">
+    <div class="grammar-box">
+      <h4>When Sound > Meaning</h4>
+      <div class="prose"><p>Some advertising slogans rely entirely on sound (rhyme, rhythm, alliteration). In these cases, the translator must sacrifice meaning to preserve the sound effect, or create a new rhyming expression with a similar meaning.</p></div>
+    </div>
+    <div class="grammar-box">
+      <h4>Cultural Adaptation</h4>
+      <div class="prose"><p>Slogans also carry cultural associations. An image that works in Western advertising may be inappropriate or ineffective in the Arab world. The translator must consider cultural values, religious sensitivities and audience expectations.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ch4-poetry">
+  <div class="section-header">
+    <div class="section-tag">4.3</div>
+    <h2 class="section-title">Poetry Translation</h2>
+    <p class="section-desc">Poetry is the most phonologically complex text type. Translating poetry requires making difficult choices between preserving sound, meaning, structure and cultural resonance.</p>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--accent)"></div>
+      <div class="timeline-title">Approach 1: Semantic Translation</div>
+      <div class="timeline-desc">Translate the meaning accurately, sacrificing metre and rhyme. Produces a literal, prose-like translation. Useful for readers who need to understand the content.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--accent3)"></div>
+      <div class="timeline-title">Approach 2: Prosodic Translation</div>
+      <div class="timeline-desc">Preserve metre and rhyme in the TL, adapting meaning where necessary. Produces a poem that sounds like poetry in the TL but may diverge from the original semantically.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--accent4)"></div>
+      <div class="timeline-title">Approach 3: Adaptation</div>
+      <div class="timeline-desc">Create an entirely new poem inspired by the original, preserving its spirit and effect. The most creative approach — furthest from the original text.</div>
+    </div>
+  </div>
+</section>
+
+<section id="ch4-rhythm">
+  <div class="section-header">
+    <div class="section-tag">Rhyme & Rhythm</div>
+    <h2 class="section-title">Rhyme and Rhythm Visualisation</h2>
+    <p class="section-desc">Understanding the phonological structure of a poem is the first step in translation.</p>
+  </div>
+  <div class="grammar-box">
+    <h4>Example: Wordsworth's "Lucy" Poem (Opening)</h4>
+    <div class="rhythm-line">
+      <span class="syllable unstressed">She</span><span class="syllable stressed">dwelt</span><span class="syllable unstressed">a</span><span class="syllable stressed">mong</span><span class="syllable unstressed">the</span><span class="syllable stressed">un</span><span class="syllable unstressed">trod</span><span class="syllable stressed">den</span><span class="syllable unstressed">ways</span>
+    </div>
+    <div class="rhythm-line">
+      <span class="syllable unstressed">Be</span><span class="syllable stressed">side</span><span class="syllable unstressed">the</span><span class="syllable stressed">springs</span><span class="syllable unstressed">of</span><span class="syllable stressed">Dove</span>
+    </div>
+    <div style="margin-top:0.75rem;font-size:0.8rem;color:var(--text2)">
+      <span class="syllable stressed" style="font-size:0.72rem">■</span> = stressed syllable &nbsp;&nbsp; <span class="syllable unstressed" style="font-size:0.72rem">□</span> = unstressed syllable
+    </div>
+    <div class="note-box info" style="margin-top:1rem">
+      <div class="note-icon">🎵</div>
+      <div>The iambic pattern (unstressed-STRESSED) creates a gentle, flowing rhythm. Arabic metrics (البحور الشعرية) use different quantitative patterns based on long and short vowels. Reproducing the same <em>effect</em> requires matching the emotional tone, not the exact metrical pattern.</div>
+    </div>
+  </div>
+  <div class="grammar-box" style="margin-top:1rem">
+    <h4>Rhyme Schemes</h4>
+    <div class="prose">
+      <p>English poetry commonly uses ABAB, AABB, or ABBA rhyme schemes. Arabic classical poetry (الشعر العمودي) uses a single end-rhyme throughout the poem (monorhyme). Arabic free verse (الشعر الحر) may use irregular rhyme or no rhyme.</p>
+      <p>When translating English rhymed poetry into Arabic, the translator must decide: attempt Arabic monorhyme? Use Arabic free verse? Or abandon rhyme entirely and focus on meaning?</p>
+    </div>
+  </div>
+</section>
+
+<section id="ch4-literary">
+  <div class="section-header">
+    <div class="section-tag">4.3</div>
+    <h2 class="section-title">Literary Examples in the Book</h2>
+    <p class="section-desc">The book analyses several key literary texts to demonstrate phonological translation challenges.</p>
+  </div>
+  <div class="grid-2">
+    <div class="expandable open">
+      <div class="expandable-header" onclick="toggleExpand(this)">
+        <div class="expandable-title">📜 Wordsworth — Lucy</div>
+        <div class="expandable-icon">›</div>
+      </div>
+      <div class="expandable-body">
+        <div class="expandable-content">
+          <div class="prose"><p>Wordsworth's Lucy poems are notable for their simple diction, emotional depth and perfect musical rhythm. The challenge in translation is that their beauty comes from the seamless unity of form and meaning — separating them destroys the poem.</p><p>Translators of these poems into Arabic must choose between semantic accuracy (prose translation) or a creative Arabic poem that matches the gentle, elegiac tone.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="expandable">
+      <div class="expandable-header" onclick="toggleExpand(this)">
+        <div class="expandable-title">📜 Auden — Song V</div>
+        <div class="expandable-icon">›</div>
+      </div>
+      <div class="expandable-body">
+        <div class="expandable-content">
+          <div class="prose"><p>Auden's poetry often uses complex rhyme schemes and ironic tone. The phonological complexity combines with intellectual wordplay, creating double challenges for the translator.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="expandable">
+      <div class="expandable-header" onclick="toggleExpand(this)">
+        <div class="expandable-title">📜 T.S. Eliot — The Waste Land</div>
+        <div class="expandable-icon">›</div>
+      </div>
+      <div class="expandable-body">
+        <div class="expandable-content">
+          <div class="prose"><p>Eliot's poetry presents extreme translation challenges: multilingual allusions, fragmented structure, cultural references that span multiple civilizations, and deliberate phonological complexity. "The Burial of the Dead" section combines English, German and French and relies on cultural knowledge that varies greatly between readers.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="expandable">
+      <div class="expandable-header" onclick="toggleExpand(this)">
+        <div class="expandable-title">📜 Shakespeare — Macbeth</div>
+        <div class="expandable-icon">›</div>
+      </div>
+      <div class="expandable-body">
+        <div class="expandable-content">
+          <div class="prose"><p>Shakespeare presents perhaps the ultimate phonological challenge. The iambic pentameter is deeply embedded in the meaning and rhythm. The cultural distance between 16th-century England and the Arabic-speaking world is vast. Famous Arabic translations (e.g. by Jabra Ibrahim Jabra) chose different strategies — some metrical, some free — each with different trade-offs.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grammar-box" style="margin-top:1.5rem">
+    <h4>The Translator's Dilemma in Poetry</h4>
+    <div class="concept-map">
+      <div class="concept-root">POETRY TRANSLATION PRIORITIES</div>
+      <div class="concept-connector"></div>
+      <div class="concept-branches">
+        <div class="concept-branch" style="border-color:rgba(240,165,0,0.3);color:var(--accent)">Meaning / Semantics</div>
+        <div class="concept-branch" style="border-color:rgba(79,195,247,0.3);color:var(--accent3)">Metre / Rhythm</div>
+        <div class="concept-branch" style="border-color:rgba(129,199,132,0.3);color:var(--accent4)">Rhyme / Sound</div>
+        <div class="concept-branch" style="border-color:rgba(224,92,92,0.3);color:var(--accent2)">Cultural References</div>
+        <div class="concept-branch">Tone / Mood</div>
+        <div class="concept-branch">Imagery</div>
+      </div>
+    </div>
+    <div class="note-box warn" style="margin-top:1rem">
+      <div class="note-icon">⚠️</div>
+      <div>These priorities <strong>compete</strong> with each other. Preserving perfect rhyme usually requires compromising meaning. Preserving perfect meaning usually requires sacrificing rhyme. Every poetry translator must decide which priorities matter most for their specific purpose and audience.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSIONS -->
+<section>
+  <div class="section-header">
+    <div class="section-tag">Conclusions</div>
+    <h2 class="section-title">Key Takeaways from the Book</h2>
+  </div>
+  <div class="grid-2">
+    <div class="card" style="border-color:rgba(240,165,0,0.3)">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">No Universal Method</div>
+      <div class="card-desc">No single translation method (literal, free, etc.) is universally correct. The best method depends on text type, purpose and audience.</div>
+    </div>
+    <div class="card" style="border-color:rgba(79,195,247,0.3)">
+      <div class="card-icon">🌍</div>
+      <div class="card-title">Language = Culture</div>
+      <div class="card-desc">Translation is cultural mediation. Linguistic competence alone is insufficient — cultural knowledge is essential.</div>
+    </div>
+    <div class="card" style="border-color:rgba(129,199,132,0.3)">
+      <div class="card-icon">📚</div>
+      <div class="card-title">Context is King</div>
+      <div class="card-desc">The same word may have multiple translations. Only context — linguistic, situational, cultural — determines the correct choice.</div>
+    </div>
+    <div class="card" style="border-color:rgba(224,92,92,0.3)">
+      <div class="card-icon">✨</div>
+      <div class="card-title">Translation as Art & Science</div>
+      <div class="card-desc">Translation is both a systematic discipline (analysable, teachable) and a creative art (requiring judgment, taste and cultural sensitivity).</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  Based on <strong>"Translation as Problems and Solutions"</strong> by Rewaa A. Anwer<br>
+  Second Year · Faculty of Education · Primary Education · 2024/2025<br>
+  <span style="font-size:0.78rem;margin-top:0.5rem;display:block;color:#555">Interactive educational website · All content from the book</span>
+</footer>
+
+<script>
+// ===== PAGE NAVIGATION =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const nav = document.getElementById('nav-' + id);
+  if (nav) nav.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== EXPANDABLE =====
+function toggleExpand(header) {
+  const exp = header.closest('.expandable');
+  exp.classList.toggle('open');
+}
+
+// ===== TABS =====
+function switchTab(btn, containerId, panelId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(panelId);
+  if (target) target.classList.add('active');
+  const tabContainer = btn.closest('.tabs');
+  if (tabContainer) tabContainer.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ===== SEARCH =====
+const searchIndex = [
+  { title: 'Introduction to Translation', page: 'intro', section: '#intro-what', snippet: 'What is translation? Source and target language.' },
+  { title: 'Methods of Translation', page: 'intro', section: '#intro-methods', snippet: 'Literal, free and direct translation methods explained.' },
+  { title: 'Literal Translation', page: 'intro', section: '#intro-literal', snippet: 'Word-for-word, one-to-one and direct literal translation.' },
+  { title: 'Free Translation', page: 'intro', section: '#intro-free', snippet: 'Bound free and loose free translation approaches.' },
+  { title: 'Translation Process', page: 'intro', section: '#intro-process', snippet: 'Reading, drafting, revising and proofreading.' },
+  { title: 'Translation Problems Overview', page: 'intro', section: '#intro-problems', snippet: 'Four categories: grammatical, lexical, stylistic, phonological.' },
+  { title: 'Verb BE — Translation', page: 'ch1', section: '#ch1-be', snippet: 'How to translate is/am/are/was/were into Arabic.' },
+  { title: 'Verb DO — Translation', page: 'ch1', section: '#ch1-do', snippet: 'DO in questions, emphasis and negation.' },
+  { title: 'Verb HAVE — Translation', page: 'ch1', section: '#ch1-have', snippet: 'HAVE for possession and perfect aspect.' },
+  { title: 'Modals Translation', page: 'ch1', section: '#ch1-modals', snippet: 'Can, could, may, might, must, should, will, would.' },
+  { title: 'Questions Translation', page: 'ch1', section: '#ch1-questions', snippet: 'Yes/no, wh- questions and tag questions in Arabic.' },
+  { title: 'Negation Translation', page: 'ch1', section: '#ch1-neg', snippet: 'لا، لم، لن، ليس — Arabic negation particles.' },
+  { title: 'Nominal vs Verbal Sentences', page: 'ch1', section: '#ch1-sentences', snippet: 'Arabic sentence types: جملة اسمية vs جملة فعلية.' },
+  { title: 'Word Order', page: 'ch1', section: '#ch1-order', snippet: 'SVO vs VSO — English and Arabic word order.' },
+  { title: 'Personal Pronouns', page: 'ch1', section: '#ch1-pronouns', snippet: 'Translating he/she/it/they into Arabic pronouns.' },
+  { title: 'Participles', page: 'ch1', section: '#ch1-participles', snippet: 'Present and past participles, gerunds.' },
+  { title: 'Adjectives', page: 'ch1', section: '#ch1-adj', snippet: 'Comparative, superlative and adjective agreement.' },
+  { title: 'Tenses', page: 'ch1', section: '#ch1-tenses', snippet: 'Simple, perfect, progressive tenses and conditionals.' },
+  { title: 'Articles', page: 'ch1', section: '#ch1-articles', snippet: 'Definite/indefinite articles — the, a/an vs ال.' },
+  { title: 'Sentence Connectors', page: 'ch1', section: '#ch1-connect', snippet: 'And, but, because, however — discourse connectors.' },
+  { title: 'Synonymy', page: 'ch2', section: '#ch2-syn', snippet: 'Near-synonyms in English and Arabic: say, tell, speak.' },
+  { title: 'Polysemy', page: 'ch2', section: '#ch2-poly', snippet: 'One word, multiple meanings — run, break, fly.' },
+  { title: 'Collocations', page: 'ch2', section: '#ch2-coll', snippet: 'Words that go together: make/do, heavy rain, pay attention.' },
+  { title: 'Idioms Translation', page: 'ch2', section: '#ch2-idioms', snippet: 'Translating English idioms — raining cats and dogs, break a leg.' },
+  { title: 'Proverbs Translation', page: 'ch2', section: '#ch2-prov', snippet: 'Cultural equivalence in proverb translation.' },
+  { title: 'Metaphors Translation', page: 'ch2', section: '#ch2-meta', snippet: 'Dead and live metaphors, translation strategies.' },
+  { title: 'Arabization التعريب', page: 'ch2', section: '#ch2-arab', snippet: 'Technical terms: borrowing vs coining Arabic words.' },
+  { title: 'Translation and Culture', page: 'ch2', section: '#ch2-culture', snippet: 'Cultural untranslatability and adaptation strategies.' },
+  { title: 'Formality vs Informality', page: 'ch3', section: '#ch3-formal', snippet: 'Register mismatch — formal and informal Arabic.' },
+  { title: 'Fronting', page: 'ch3', section: '#ch3-front', snippet: 'Emphasis through fronting — تقديم وتأخير.' },
+  { title: 'Parallelism', page: 'ch3', section: '#ch3-para', snippet: 'I came, I saw, I conquered — parallel structures.' },
+  { title: 'Ambiguity', page: 'ch3', section: '#ch3-amb', snippet: 'Structural and lexical ambiguity in translation.' },
+  { title: 'Passive vs Active Style', page: 'ch3', section: '#ch3-passive', snippet: 'English passive vs Arabic preference for active.' },
+  { title: 'Irony Translation', page: 'ch3', section: '#ch3-irony', snippet: 'Translating irony and sarcasm — السخرية والتهكم.' },
+  { title: 'Punctuation Translation', page: 'ch3', section: '#ch3-punct', snippet: 'Arabic vs English punctuation differences.' },
+  { title: 'Poetry Translation', page: 'ch4', section: '#ch4-poetry', snippet: 'Semantic, prosodic and adaptation approaches.' },
+  { title: 'Advertisements Translation', page: 'ch4', section: '#ch4-ads', snippet: 'Transcreation — advertising slogans and sound.' },
+  { title: 'Rhyme and Rhythm', page: 'ch4', section: '#ch4-rhythm', snippet: 'Visualising metre and rhyme schemes.' },
+  { title: 'Wordsworth Lucy Poems', page: 'ch4', section: '#ch4-literary', snippet: 'Literary analysis — phonological challenges.' },
+  { title: 'Shakespeare Macbeth', page: 'ch4', section: '#ch4-literary', snippet: 'Iambic pentameter and translation.' },
+  { title: 'T.S. Eliot Waste Land', page: 'ch4', section: '#ch4-literary', snippet: 'Multilingual poetry — extreme translation challenge.' },
+];
+
+function openSearch() {
+  document.getElementById('search-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('search-input').focus(), 100);
+}
+function closeSearch() {
+  document.getElementById('search-overlay').classList.remove('open');
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-results').innerHTML = '';
+}
+
+document.getElementById('search-input').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  const resultsEl = document.getElementById('search-results');
+  if (!q) { resultsEl.innerHTML = ''; return; }
+  const results = searchIndex.filter(item =>
+    item.title.toLowerCase().includes(q) || item.snippet.toLowerCase().includes(q)
+  ).slice(0, 8);
+  resultsEl.innerHTML = results.length ? results.map(r =>
+    `<div class="search-result" onclick="goToResult('${r.page}','${r.section}')">
+      <div class="search-result-title">${r.title}</div>
+      <div class="search-result-snippet">${r.snippet}</div>
+    </div>`
+  ).join('') : '<div style="color:var(--text2);font-size:0.85rem;padding:0.5rem">No results found.</div>';
+});
+
+function goToResult(page, section) {
+  closeSearch();
+  showPage(page);
+  setTimeout(() => {
+    const el = document.querySelector(section);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 200);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSearch(); });
+document.getElementById('search-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeSearch();
+});
+
+// ===== SCROLL PROGRESS =====
+window.addEventListener('scroll', () => {
+  const el = document.documentElement;
+  const pct = (el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100;
+  document.getElementById('scroll-progress').style.width = pct + '%';
+});
+
+// ===== MINI NAV ACTIVE =====
+window.addEventListener('scroll', () => {
+  const sections = document.querySelectorAll('.page.active section[id]');
+  const miniLinks = document.querySelectorAll('.mini-nav a');
+  if (!miniLinks.length) return;
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  miniLinks.forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+});
+
+// ===== PROGRESS BARS ANIMATION =====
+function animateProgressBars() {
+  document.querySelectorAll('.progress-fill').forEach(bar => {
+    const width = bar.getAttribute('data-width');
+    if (width) bar.style.width = width + '%';
+  });
+}
+setTimeout(animateProgressBars, 500);
+
+// ===== SMOOTH SCROLL FOR MINI NAV =====
+document.addEventListener('click', function(e) {
+  const a = e.target.closest('.mini-nav a');
+  if (!a) return;
+  const href = a.getAttribute('href');
+  if (!href || !href.startsWith('#')) return;
+  e.preventDefault();
+  const el = document.querySelector(href);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+</script>
+</body>
+  </html>
